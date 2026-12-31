@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K.U.R.A.</title>
+<link rel="icon" type="image/png" href="/brand/favicon.png">
+<link rel="stylesheet" href="/web/style.css?v={{v}}">
+<!-- Text font. Loaded on the side: without internet the page doesn't wait for it and uses Windows' own font -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<script>window.BOOT = /*BOOT*/null;</script>
+</head>
+<body>
+
+<div id="gate" aria-hidden="true">
+  <div class="art scene"></div>
+  <div class="art door left"></div>
+  <div class="art door right"></div>
+</div>
+<script>
+  // The opening: only if it's switched on, and only once per start of the window
+  (() => {
+    const gate = document.getElementById("gate");
+    const shut = () => gate.remove();
+    if (!BOOT.settings.gate || matchMedia("(prefers-reduced-motion: reduce)").matches || sessionStorage.gateSeen) return shut();
+    sessionStorage.gateSeen = 1;
+    const art = new Image();
+    art.src = "/web/gate.webp";
+    const giveUp = setTimeout(shut, 1200);  // never wait long for a picture
+    art.decode().then(() => {
+      clearTimeout(giveUp);
+      gate.classList.add("open");
+      setTimeout(shut, 1350);
+    }).catch(shut);
+    for (const how of ["pointerdown", "keydown"]) addEventListener(how, shut, { once: true });
+  })();
+</script>
+
+<header class="top">
+  <a class="brand" href="#/home">
+    <img src="/brand/icon.png" alt="" width="36" height="36">
+    <span class="brand-text"><span class="word">K.U.R.A.</span><span class="by">by <b>solitary_samurai</b></span></span>
+  </a>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#/home" data-page="home">Home</a>
+    <a href="#/library" data-page="library">Library</a>
+    <a href="#/settings" data-page="settings">Settings</a>
+  </nav>
+  <div class="tools">
+    <a id="update-note" href="#/settings" hidden></a>
+    <span id="scan-note" role="status"></span>
+    <button id="rescan" type="button">Rescan</button>
+    <input id="search" type="search" placeholder="Search your games" aria-label="Search your games" autocomplete="off" spellcheck="false">
+  </div>
+</header>
+
+<main id="home" class="page">
+  <h1 class="unseen">Home</h1>
+  <section class="stage"></section>
+  <div id="welcome" class="nothing" hidden></div>
+  <div id="shelves"></div>
+</main>
+
+<main id="start" class="page">
+  <section class="hall">
+    <div class="picture"></div>
+    <div class="say"><h1>Welcome to K.U.R.A.</h1><p>Keeper of Untold Realms &amp; Adventures. Every game you own in one place, whichever store it's from.</p></div>
+  </section>
+  <div class="steps">
+    <section><h2>On this PC</h2><div id="found" role="status"></div></section>
+    <section><h2>Your other games</h2>
+      <p class="lead">K.U.R.A. can also show what you own but haven't installed. Everything here is optional, and it's in Settings for later too.</p>
+      <div id="connect"></div></section>
+    <section><h2>Good to know</h2>
+      <ul>
+        <li>K.U.R.A. only reads your launchers' files and never changes them. Your favourites, keys and sign-ins are saved on this PC.</li>
+        <li>Closing the window leaves K.U.R.A. next to the clock. Right-click the red roof there and choose <b>Quit K.U.R.A.</b> to stop it.</li>
+        <li>This is an early version. The README says what hasn't been tried for real yet.</li>
+      </ul></section>
+    <a class="button" id="enter" href="#/home">Open my library</a>
+  </div>
+</main>
+
+<div id="rooms" hidden>
+  <nav id="side" aria-label="Your games"></nav>
+  <main id="library" class="page">
+    <h1 class="unseen">Library</h1>
+    <div class="filters">
+      <div id="lists" role="group" aria-label="Show"></div>
+      <div class="tune">
+        <button id="hide-side" type="button" aria-controls="side"></button>
+        <select id="store" aria-label="Store"></select>
+        <select id="kind" aria-label="Kind of game"></select>
+        <select id="sort" aria-label="Sort by">
+          <option value="name">By name</option>
+          <option value="recent">Last played first</option>
+          <option value="most">Most played first</option>
+          <option value="near">Nearly finished first</option>
+        </select>
+        <button id="edit" type="button" class="link" hidden>Rename or delete</button>
+        <button id="clear" type="button" class="link" hidden>Clear filters</button>
+        <label>Cover size <input id="size" type="range" min="120" max="230"></label>
+      </div>
+    </div>
+    <p id="hint" hidden></p>
+    <div id="grid"></div>
+    <div id="empty" class="nothing" hidden></div>
+  </main>
+  <main id="game" class="page"></main>
+  <main id="hunt" class="page"></main>
+</div>
+
+<main id="settings" class="page">
+  <div class="head"><a class="link" id="to-start" href="#/start" hidden>← Back to the welcome page</a><h1>Settings</h1></div>
+  <div class="panels">
+    <div>
+    <section class="panel" id="steam">
+      <h2>Your Steam library</h2>
+      <div class="off">
+        <p>Shows every Steam game you own, also the ones that aren't installed. For that, K.U.R.A. needs your free key from Steam.</p>
+        <p class="tip" id="steam-galaxy" hidden>GOG Galaxy already lists your Steam games, so you can skip this. With a key, K.U.R.A. doesn't need Galaxy for them.</p>
+        <ol>
+          <li>Open <a class="link" href="https://steamcommunity.com/dev/apikey" target="_blank" rel="noopener">Steam's key page</a> and sign in there.</li>
+          <li>If you already have a key (for Loot Radar, for example), it's shown there. If not, type <b>localhost</b> as the domain name and register.</li>
+          <li>Copy the key and paste it here.</li>
+        </ol>
+        <form autocomplete="off">
+          <div class="field"><input id="steam-key" type="password" placeholder="Your Steam key" aria-label="Your Steam key" autocomplete="off" spellcheck="false">
+            <button type="submit" class="strong">Connect</button></div>
+          <p class="fine" id="steam-who"></p>
+          <input id="steam-profile" type="text" placeholder="Link to your Steam profile" aria-label="Link to your Steam profile" autocomplete="off" spellcheck="false" hidden>
+          <p class="problem" role="alert" hidden></p>
+        </form>
+        <p class="fine">The key is saved encrypted on this PC and only sent to Steam. Keep it to yourself, like a password.</p>
+      </div>
+      <div class="on" hidden>
+        <div class="row still"><span><b id="steam-name"></b><small id="steam-count"></small></span><button type="button" id="steam-stop">Disconnect</button></div>
+        <p class="problem" hidden></p>
+      </div>
+    </section>
+    <section class="panel" id="ubisoft">
+      <h2>Your Ubisoft library</h2>
+      <div class="off">
+        <p>Shows every Ubisoft game you own, and lets Install open the right one in Ubisoft Connect. For that, sign in once on Ubisoft's own page.</p>
+        <button type="button" class="strong sign-in">Sign in to Ubisoft</button>
+        <p class="fine">Use your email and password there, and leave <b>Keep me logged</b> on. K.U.R.A. doesn't read what you type. It keeps only the code to stay signed in, encrypted on this PC, and only reads your list of games.</p>
+        <p class="fine">Ubisoft has no official way for small apps like this one, so it could stop working one day.</p>
+      </div>
+      <div class="on" hidden>
+        <div class="row still"><span><b id="ubisoft-name"></b><small id="ubisoft-count"></small></span><button type="button" id="ubisoft-stop">Disconnect</button></div>
+        <p id="ubisoft-again" hidden><button type="button" class="sign-in">Sign in again</button></p>
+      </div>
+      <p class="problem" role="alert" hidden></p>
+    </section>
+    <section class="panel" id="game-pass">
+      <h2>Xbox</h2>
+      <label class="row"><span><b>I have PC Game Pass</b><small>Games you played on Xbox that are in Game Pass now show as your games. K.U.R.A. fetches Microsoft's public list for that, every three days. Nothing about you is sent.</small></span>
+        <input type="checkbox" class="switch" data-setting="game_pass"></label>
+      <p class="fine">Without it, games you only played are under <b>Played on Xbox</b> in the library, and don't count as yours.</p>
+    </section>
+    <section class="panel">
+      <h2>Loot Radar</h2>
+      <label class="row"><span><b>Drops and prices from Loot Radar</b><small>If Loot Radar runs on this PC, its Twitch drops and prices show with your games. K.U.R.A. only talks to the Loot Radar on this PC. When you press Check PC price, Loot Radar looks that one game up online.</small></span>
+        <input type="checkbox" class="switch" data-setting="loot_radar"></label>
+      <div class="row still"><p class="fine" id="radar-state" role="status"></p><span id="radar-button"></span></div>
+    </section>
+    <section class="panel">
+      <h2>Opening</h2>
+      <label class="row"><span><b>Gate animation</b><small>Shows the gate for about a second when K.U.R.A. opens. Click or press any key to skip it.</small></span>
+        <input type="checkbox" class="switch" data-setting="gate"></label>
+    </section>
+    <section class="panel">
+      <h2>Covers</h2>
+      <label class="row"><span><b>Look up missing covers by name</b><small>Asks Steam's shop for games from other stores that have no cover. Only the game's name is sent, nothing about you.</small></span>
+        <input type="checkbox" class="switch" data-setting="name_covers"></label>
+    </section>
+    </div>
+    <div>
+    <section class="panel">
+      <h2>Stores</h2>
+      <table id="store-table"><thead><tr><th>Store</th><th>Games</th><th>Installed</th></tr></thead><tbody></tbody></table>
+      <div id="store-errors"></div>
+    </section>
+    <section class="panel">
+      <h2>About</h2>
+      <div class="maker">
+        <img src="/brand/wolf-mask.png" alt="" width="40" height="40">
+        <div><b class="word">K.U.R.A.</b> <span id="version"></span>
+          <small>Keeper of Untold Realms &amp; Adventures, by <b class="blood">solitary_samurai</b></small></div>
+      </div>
+      <div class="row still"><p class="fine" id="update-state" role="status"></p><span id="update-button"></span></div>
+      <p class="fine">Your favourites, settings and covers are in <code id="data-folder"></code></p>
+      <p class="fine" id="moved" hidden>They were copied from <code></code> when you installed K.U.R.A. That folder is still there, but isn't used any more.</p>
+      <p class="fine"><a class="link" href="#/start">Show the welcome page</a></p>
+    </section>
+    </div>
+  </div>
+</main>
+
+<button id="to-top" type="button" hidden>↑ Top</button>
+<div id="menu" role="menu" hidden></div>
+<dialog id="naming" aria-labelledby="naming-title">
+  <form method="dialog" autocomplete="off">
+    <h2 id="naming-title"></h2>
+    <input type="text" maxlength="40" placeholder="Playing now, for example" aria-label="Name of the collection" spellcheck="false">
+    <p class="problem" role="alert" hidden></p>
+    <div class="acts"><button type="submit" class="strong"></button><button type="button" class="cancel">Cancel</button><button type="button" class="delete link">Delete it</button></div>
+  </form>
+</dialog>
+<dialog id="sure" aria-labelledby="sure-title">
+  <form method="dialog">
+    <h2 id="sure-title"></h2>
+    <div class="why"></div>
+    <div class="acts"><button type="submit" value="yes" class="strong"></button><button type="submit" value="">Cancel</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="/web/app.js?v={{v}}"></script>
+</body>
+</html>

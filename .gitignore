@@ -1,0 +1,13 @@
+# Personal: game list, favourites, covers, settings, log
+data/
+
+# Private, in ..\kura-private
+PLAN.md
+DECISIONS.md
+
+# Made on each PC
+app/.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+build/.venv/

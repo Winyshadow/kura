@@ -1,0 +1,55 @@
+# Makes KURASetup.exe and attaches it to a release when that is published. Installed copies of
+# K.U.R.A. only see a new version once its release has this file.
+# "Run workflow" (Actions tab) makes one to try, without a release: download it from the run's page.
+name: Build the setup
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # to attach the setup to the release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is the release named after VERSION?
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $v = (Get-Content VERSION -Raw).Trim()
+          if ($env:TAG.TrimStart("v") -ne $v) { throw "The release is called $env:TAG but VERSION says $v. Fix one of them first." }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: python -m pip install -r app/requirements.txt -r build/requirements-build.txt
+
+      - name: Is Inno Setup there?
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Build
+        shell: powershell
+        run: .\build\build.ps1 -Python python -Out "$env:RUNNER_TEMP\kura"
+
+      - name: Attach it to the release
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$env:TAG" "$env:RUNNER_TEMP\kura\dist\KURASetup.exe" --clobber
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KURASetup
+          path: ${{ runner.temp }}\kura\dist\KURASetup.exe

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "demo",
+      "runtimeExecutable": "app\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["tests\\demo.py"],
+      "port": 5598
+    },
+    {
+      "name": "big",
+      "runtimeExecutable": "app\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["tests\\demo.py", "1500"],
+      "port": 5598
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+K.U.R.A. (Keeper of Untold Realms & Adventures)
+Copyright (c) 2026 solitary_samurai (github.com/Winyshadow). All rights reserved.
+
+You may download, install and use K.U.R.A., for free, for your own personal,
+non-commercial use, and you may look at its source code on GitHub.
+
+Without written permission from the copyright holder you may not:
+  - copy, modify, translate or build on the source code, artwork or text;
+  - redistribute, publish, re-upload or share copies of K.U.R.A., changed or unchanged
+    (share a link to the official GitHub page instead);
+  - sell K.U.R.A., or use it or any part of it in a paid product or service.
+
+K.U.R.A. is provided "as is", without warranty of any kind. In no event shall the
+copyright holder be liable for any claim, damages or other liability arising from its use.
+
+Third-party software
+--------------------
+The open source parts K.U.R.A. uses are covered by their own licences, which go before this one
+for those parts: see "Open source licences.txt" in the program folder. You may replace pystray
+(LGPL) with your own version, and take K.U.R.A. apart as far as you need for that. Names, covers and
+pictures of games and stores belong to their owners. K.U.R.A. isn't made or approved by any of them.
