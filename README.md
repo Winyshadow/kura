@@ -10,7 +10,7 @@
 
 | Part | What you get |
 | --- | --- |
-| Home | Your last played games with a big picture and **Launch**, then drops you can earn now, games you nearly finished and your most played |
+| Home | Your last played games with a big picture and **Launch**, then your most played, drops you can earn now and games you nearly finished |
 | Library | The games installed from Steam, Epic, GOG, EA, Ubisoft, Xbox, Battle.net, Rockstar and Riot (Amazon too), each with its store. No logins needed. Your whole EA library too, if you use the EA app |
 | Not installed | Every Steam game you own, once you connect Steam (see below). If you use GOG Galaxy, the other games it knows about too |
 | Install | For Steam, Epic, GOG, Xbox, EA, Ubisoft and Amazon. The store's launcher asks where to install, and K.U.R.A. comes back when you've answered. GOG installs in the background, in Galaxy's usual folder, after K.U.R.A. asks if you're sure. Xbox opens at the game, and you press Install there. For EA, K.U.R.A. presses **Get the game** and **Download** in the EA app for you, up to its question where to install it. That takes a few seconds. In another language than English, press Download yourself. A bar shows that it's busy, with a percentage for Steam, GOG, EA and Ubisoft. The button changes to **Launch** when it's done |

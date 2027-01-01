@@ -276,10 +276,10 @@ function drawHome() {
     $(".shelf", s).style.setProperty("--n", fits);
     fill($(".shelf", s), list.slice(0, fits), sub, true);
   };
+  row("most", "Your most played", "", games.filter(g => g.minutes >= 60).sort(byMost), g => played(g.minutes), { sort: "most" });
   const drops = games.filter(g => g.drops);
   row("drops", "Drops now", `${drops.length} ${drops.length === 1 ? "game" : "games"} you can earn something in by watching Twitch`, drops, where, { list: "drops" });
   row("near", "Nearly finished", "Only a few achievements to go", games.filter(g => togo(g) > .5).sort(byNearly), g => { const [n, all] = earned(g); return `${all - n} to go`; }, { sort: "near" });
-  row("most", "Your most played", "", games.filter(g => g.minutes >= 60).sort(byMost), g => played(g.minutes), { sort: "most" });
 }
 
 function emptyWords(box) {

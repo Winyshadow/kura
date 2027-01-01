@@ -5,6 +5,7 @@
 The first version other people can install. Installing from K.U.R.A., and the right games for each store.
 
 - **A welcome for new people:** the very first start shows what was found on the PC and which stores you can connect. Everything there is optional. You find it again under **About** in Settings.
+- **Home** shows your most played games right under your last played ones, then the drops you can earn now, and the games you nearly finished at the bottom.
 - **Loot Radar:** one button in Settings, on the welcome page and next to a game's Twitch drops. It opens Loot Radar when it runs, starts it when it's closed, and shows where to get it when it isn't on your PC.
 - **A real setup:** `KURASetup.exe` installs K.U.R.A. like any other program, with a place in the Start menu, for your Windows user only. Python isn't needed. If you used the folder with START.bat, the installed K.U.R.A. copies your favourites, settings, playtime, covers and sign-ins the first time; the old folder stays as it was.
 - **Updates:** K.U.R.A. says when a new version is out, and updates itself when you press the button.
