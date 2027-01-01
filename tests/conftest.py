@@ -12,6 +12,7 @@ import pytest
 import achievements
 import art
 import covers
+import dlc
 import ea
 import fake_pc
 import gamepass
@@ -25,6 +26,7 @@ import playtime
 import radar
 import signin
 import sister
+import steamfiles
 import steamweb
 import taste
 import ubisoftweb
@@ -74,6 +76,9 @@ def fresh(tmp_path, monkeypatch):
     radar.forget()
     for kept in (guides._busy, guides._problems, guides._matched):
         kept.clear()
+    dlc._kept.clear()
+    dlc._asking.clear()
+    steamfiles._owned.update({"from": None, "apps": None})
     news._kept.clear()
     news._asking.clear()
     monkeypatch.setenv("KURA_STEAM", str(tmp_path / "none"))

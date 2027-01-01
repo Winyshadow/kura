@@ -30,15 +30,19 @@ def on_pc(name: str) -> str:
     return norm(_FOR_PC.sub("", clean(name))) or norm(name)
 
 
-@lru_cache(maxsize=30000)
-def key(name: str) -> str:
-    """norm(), without edition words at the end."""
+def without_edition(name: str) -> str:
     name = clean(name)
     while True:
         shorter = _FOR_PC.sub("", _EDITION.sub("", name)).rstrip(" :-–—")
         if shorter == name or not shorter:
-            return norm(name)
+            return name
         name = shorter
+
+
+@lru_cache(maxsize=30000)
+def key(name: str) -> str:
+    """norm(), without edition words at the end."""
+    return norm(without_edition(name))
 
 
 # Makers' names that one store puts in front of the title and another leaves out. Only these: any

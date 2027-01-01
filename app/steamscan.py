@@ -101,16 +101,21 @@ def _library_folders() -> list[Path]:
     return folders
 
 
-def progress(appid: str) -> dict:
-    """How far Steam is with installing this game: {"pct": 0 to 100, or None when it doesn't say (yet), "paused"}."""
+def manifest(appid: str) -> dict:
+    """What Steam keeps about one game on this PC, or {}."""
     for folder in _library_folders():
         try:
-            app = parse_vdf((folder / "steamapps" / f"appmanifest_{appid}.acf").read_text(encoding="utf-8", errors="replace")).get("appstate") or {}
+            return parse_vdf((folder / "steamapps" / f"appmanifest_{appid}.acf").read_text(encoding="utf-8", errors="replace")).get("appstate") or {}
         except OSError:
             continue
-        done, todo = (sum(_number(app.get(k)) for k in keys) for keys in (("bytesdownloaded", "bytesstaged"), ("bytestodownload", "bytestostage")))
-        return {"pct": min(99, 100 * done // todo) if todo else None, "paused": bool(_number(app.get("stateflags")) & PAUSED)}
-    return {"pct": None, "paused": False}
+    return {}
+
+
+def progress(appid: str) -> dict:
+    """How far Steam is with installing this game: {"pct": 0 to 100, or None when it doesn't say (yet), "paused"}."""
+    app = manifest(appid)
+    done, todo = (sum(_number(app.get(k)) for k in keys) for keys in (("bytesdownloaded", "bytesstaged"), ("bytestodownload", "bytestostage")))
+    return {"pct": min(99, 100 * done // todo) if todo else None, "paused": bool(_number(app.get("stateflags")) & PAUSED)}
 
 
 def steam() -> list[dict]:

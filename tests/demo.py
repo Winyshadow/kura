@@ -61,7 +61,8 @@ if first == "steam":
     fake_pc.loot_radar_here(root / "local")
     sister.start = start
 covers._data = lambda r: r if isinstance(r, dict) else {}
-covers._get = lambda address, params=None: fake_pc.news_answers(params["appid"]) if "GetNewsForApp" in address else offline()
+covers._get = lambda address, params=None: (fake_pc.news_answers(params["appid"]) if "GetNewsForApp" in address else
+                                            fake_pc.dlc_answers(address, params) if "dlcforapp" in address or "api.gog.com" in address else offline())
 
 sys.argv = ["kura.py", "--server"]
 kura.main()

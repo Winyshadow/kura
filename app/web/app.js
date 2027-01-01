@@ -454,7 +454,7 @@ async function dismiss(g, on) {
 
 // ---------------------------------------------------------------- a game's own page
 const page = { id: "" };
-const FRESH_PAGE = { details: null, store: "", show: "all", more: false, news: "all", allNews: false, price: null, full: false, sig: "" };
+const FRESH_PAGE = { details: null, store: "", show: "all", more: false, news: "all", allNews: false, price: null, full: false, dlc: false, dlcStore: "", dlcShow: "all", allDlc: false, sig: "" };
 
 async function openGame(id, same = false) {  // same: back from this game's hunt, so leave it as it was
   if (!same) Object.assign(page, FRESH_PAGE, { id });
@@ -490,16 +490,16 @@ function drawGame() {
   const put = el("button", { type: "button", className: "ghost", title: mine.map(c => c.name).join(", ") }, mine.length ? `✓ ${mine[0].name}${mine.length > 1 ? ` +${mine.length - 1}` : ""}` : "+ Collection");
   put.setAttribute("aria-haspopup", "menu");
   put.onclick = ev => { ev.stopPropagation(); lib.collections.length ? openCollections(put, g) : nameCollection(null, g); };
-  const [small, full] = trophies(g, d);
+  const [small, full] = trophies(g, d), [extra, extraLine] = dlcPart(g, d);
   const main = [
     about.text ? el("section", {}, text, about.text.length > 330 ? el("button", { type: "button", className: "link", onclick: () => { page.more = !page.more; drawGame(); } }, page.more ? "Less" : "More") : null) : null,
-    ...dropsPart(d), ...pricePart(g, d), ...newsPart(d)].filter(Boolean);
+    ...extra, ...dropsPart(d), ...pricePart(g, d), ...newsPart(d)].filter(Boolean);
   if (d && !main.length) main.push(el("p", { className: "fine" }, "There's no description or news for this game."));
 
   box.replaceChildren(
     el("section", { className: "stage" }, backdrop(g), back, el("div", { className: "say" }, nameplate(g, "h1"))),
     el("div", { className: "strip" }, el("div", { className: "go" }, mainButton(g, "strong"), moreButton(g, "strong more", "▾")), facts(g), el("div", { className: "acts" }, fav, put)),
-    el("div", { className: "body" }, el("div", {}, action(g.copies[0]) === "installing" ? installBar(g.copies[0]) : null, notMine, ...main), el("div", {}, copiesPart(g), detailsPart(about), small), full));
+    el("div", { className: "body" }, el("div", {}, action(g.copies[0]) === "installing" ? installBar(g.copies[0]) : null, notMine, ...main), el("div", {}, copiesPart(g), detailsPart(about, extraLine), small), full));
 }
 
 function facts(g) {
@@ -523,8 +523,8 @@ function copiesPart(g) {
         c.can_uninstall ? " · " : null, c.can_uninstall ? el("button", { type: "button", className: "link", onclick: () => uninstall(c) }, "Uninstall") : null));
   }));
 }
-function detailsPart(about) {
-  const rows = [["Released", about.year], ["Made by", (about.makers || []).join(", ")], ["Kind", (about.kinds || []).join(", ")]].filter(r => r[1]);
+function detailsPart(about, extraLine) {
+  const rows = [["Released", about.year], ["Made by", (about.makers || []).join(", ")], ["Kind", (about.kinds || []).join(", ")], ["DLC", extraLine]].filter(r => r[1]);
   return rows.length ? el("section", {}, el("h2", {}, "Details"), ...rows.map(([k, v]) => el("div", { className: "pair" }, el("span", {}, k), el("span", {}, String(v))))) : null;
 }
 
@@ -535,6 +535,52 @@ const pick = (options, now, set) => el("div", { className: "pick" }, ...options.
 }));
 
 const outside = (href, text, className = "link") => el("a", { className, href, target: "_blank", rel: "noopener" }, text);
+
+// ---- DLC: closed behind a small red button. Returns that part, or what Details says when there's nothing to open
+const DLC_STATE = { in: ["Installed"], game: ["Part of the game", "It has no download of its own: it's already in the game's files."], not: ["Not installed"], yours: ["Yours"] };
+const FEW_DLC = 6;
+function dlcPart(g, d) {
+  const told = c => d?.dlc[c.id] || {}, having = g.copies.filter(c => told(c).list?.length);
+  if (!having.length) {
+    if (!d || g.copies.some(c => told(c).asking)) return [[], ""];
+    return [[], g.copies.some(c => told(c).all) ? "None" : g.copies.some(c => c.store === "epic" && told(c).list) ? "None of yours" : `${storeName(g.copies[0].store)} doesn't say`];
+  }
+  const open = el("button", { type: "button", className: "strong dlc-go", onclick: () => { page.dlc = !page.dlc; drawGame(); $(".dlc-go")?.focus({ preventScroll: true }); } }, page.dlc ? "DLC ▴" : "DLC ▾");
+  open.setAttribute("aria-expanded", page.dlc); open.setAttribute("aria-label", page.dlc ? "Hide DLC" : "Show DLC");
+  if (!page.dlc) return [[el("section", { id: "dlc" }, el("div", { className: "part-head" }, open))], ""];
+
+  const c = having.find(c => c.id === page.dlcStore) || having[0], it = told(c), store = storeName(c.store);
+  const own = it.list.filter(x => x.state), others = it.list.filter(x => !x.state), here = own.filter(x => x.state === "in" || x.state === "game").length;
+  const list = page.dlcShow === "mine" ? own : page.dlcShow === "shop" ? others : it.list, n = it.list.length;
+  const known = own.every(x => x.state !== "yours"), b = text => el("b", {}, String(text));
+  const sum = !it.sure ? el("p", { className: "dlc-sum" }, c.store === "gog" ? "Without GOG Galaxy, K.U.R.A. can't see which of these are yours." : "K.U.R.A. can't see which of these are yours.")
+    : el("p", { className: "dlc-sum" }, ...(own.length ? ["You have ", b(it.all ? `${own.length} of ${n}` : own.length)] : ["You don't have any of these yet"]),
+      own.length && c.installed && known ? (here === own.length ? (here > 1 ? ", all on this PC." : ", and it's on this PC.") : `, and ${here || "none"} of those ${here === 1 ? "is" : "are"} on this PC.`) : ".");
+  const note = { steam: !c.installed ? "Steam lets you choose DLC once the game is installed." : !it.all ? "Steam's shop didn't say which others there are." : "",
+    gog: (it.all ? "" : "GOG didn't say which others there are. ") + (it.sure && others.length ? "GOG Galaxy can miss some that are yours. " : "") + (c.installed ? "You choose DLC in GOG Galaxy itself." : ""),
+    epic: "Epic doesn't say which others there are." + (c.installed ? " You choose DLC in the Epic Games Launcher itself." : ""),
+    ea: "The EA app doesn't say which are installed, or which others there are." }[c.store];
+  return [[el("section", { id: "dlc" },
+    el("div", { className: "part-head" }, el("h2", {}, "DLC"),
+      having.length > 1 ? pick(having.map(c => [c.id, storeName(c.store)]), c.id, id => Object.assign(page, { dlcStore: id, dlcShow: "all", allDlc: false })) : null,
+      n > FEW_DLC && own.length && others.length ? pick([["all", `All ${n}`], ["mine", `Yours ${own.length}`], ["shop", `Not yours ${others.length}`]], page.dlcShow, s => page.dlcShow = s) : null,
+      it.choose && c.installed ? el("button", { type: "button", onclick: () => chooseDlc(c) }, `Choose DLC in ${store}`) : null, open),
+    sum, el("div", { className: "dlcs" }, ...(page.allDlc ? list : list.slice(0, FEW_DLC)).map(x => dlcRow(x, store))),
+    list.length > FEW_DLC || note ? el("p", { className: "fine" }, list.length > FEW_DLC ? el("button", { type: "button", className: "link", onclick: () => { page.allDlc = !page.allDlc; drawGame(); } }, page.allDlc ? "Show fewer" : `Show all ${list.length}`) : null,
+      list.length > FEW_DLC && note ? " · " : "", note || null) : null)], ""];
+}
+function dlcRow(x, store) {
+  if (x.state) return el("div", { className: "dlc mine" }, el("b", {}, x.name), el("span", { className: x.state === "in" ? "in" : "", title: DLC_STATE[x.state][1] || "" }, DLC_STATE[x.state][0]));
+  const row = outside(x.url, null, "dlc");
+  row.append(el("b", {}, x.name), el("span", {}, x.off ? el("em", {}, `${x.off}% off`) : null, x.price != null ? x.price ? money(x.price, x.currency) : "Free" : x.soon ? "Not out yet" : `See it at ${store}`));
+  return row;
+}
+async function chooseDlc(c) {
+  try {
+    const r = await ask("/api/dlc", { copy: c.id });
+    toast(`Steam opens the settings of ${r.name}. Choose DLC there, and tick what you want.`, { ms: 9000 });
+  } catch (e) { toast(e.message, { problem: "Not opened", get: e.get }); }
+}
 
 // ---- from Loot Radar: Twitch drops and prices
 const MODES = { miner: "Loot Radar is set to earn these for you.", muted: "Loot Radar is set to watch a muted stream for these.", alerts: "Loot Radar tells you about these, but doesn't earn them." };
@@ -1001,6 +1047,7 @@ window.kuraHidden = (on, asleep = false) => {  // window.py calls this
   if (wasAsleep) scrollTo(0, asleepAt);
 };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+addEventListener("focus", () => { if (page.id && page.dlc) loadGame(); });  // back from the store, where you may have chosen DLC
 
 // ---------------------------------------------------------------- pages, keys and fields
 let was = "", backTo = "library";    // where a game's page was opened from

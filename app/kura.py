@@ -25,6 +25,7 @@ import achievements
 import another
 import art
 import covers
+import dlc
 import guides
 import launch
 import library
@@ -186,7 +187,7 @@ def game():
     g = library.find_game(request.args.get("id") or "")
     if not g:
         return _err("That game isn't in the library any more.", 404)
-    return jsonify({"id": g["id"], "about": achievements.about(g["copies"]), "news": news.of(g["copies"]), "radar": radar.of(g["copies"]),
+    return jsonify({"id": g["id"], "about": achievements.about(g["copies"]), "news": news.of(g["copies"]), "radar": radar.of(g["copies"]), "dlc": dlc.of(g["copies"]),
                     "achievements": {c["id"]: achievements.of(c) for c in g["copies"]}})
 
 
@@ -301,6 +302,16 @@ def launch_game():
         return jsonify({"ok": True, **launch.play(str(_body().get("copy") or ""))})
     except launch.LaunchError as exc:
         store.log(f"Launch: {exc}", "warn")
+        return _err(str(exc), get=exc.get)
+
+
+@app.post("/api/dlc")
+def choose_dlc():
+    """Opens Steam's own window for this game, where you tick the DLC you want."""
+    try:
+        return jsonify({"ok": True, **launch.choose_dlc(str(_body().get("copy") or ""))})
+    except launch.LaunchError as exc:
+        store.log(f"DLC: {exc}", "warn")
         return _err(str(exc), get=exc.get)
 
 

@@ -174,6 +174,19 @@ def uninstall(copy_id: str, sure: bool = False) -> dict:
     return {**said, "started": started}
 
 
+def choose_dlc(copy_id: str) -> dict:
+    """Steam's window with the settings of one game: DLC is one of the parts in it. Nothing changes until you tick something there."""
+    copy = _copy(copy_id)
+    number = copy["id"].split(":", 1)[1]
+    if copy["store"] != "steam" or not number.isdigit():
+        raise LaunchError(f"You choose DLC for {copy['name']} in {library.STORES[copy['store']]} itself.")
+    if not copy["installed"]:
+        raise LaunchError(f"{copy['name']} isn't installed any more. Steam lets you choose DLC once it is.")
+    started = start({**copy, "dlc": {"url": f"steam://gameproperties/{number}"}}, "dlc")
+    store.log(f"{'Would open' if paths.DRY_RUN else 'Opened'} Steam's DLC list of {copy['name']}: {started}")
+    return {"name": copy["name"], "started": started}
+
+
 def play(copy_id: str) -> dict:
     """The Launch button: start this game at this store."""
     copy = _copy(copy_id)

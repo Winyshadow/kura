@@ -141,7 +141,7 @@ def epic() -> list[dict]:
     return out + [e for e in _epic_new() if e["id"] not in seen]
 
 
-def _epic_new() -> list[dict]:
+def epic_installs() -> list[dict]:
     """Epic's new launcher adds a line to one file for every change: the last line about a game counts."""
     try:
         text = (Path(os.environ.get("LOCALAPPDATA") or "") / "com.epicgames.eglv2" / "installations.jsonl").read_text(
@@ -153,8 +153,12 @@ def _epic_new() -> list[dict]:
         m = _json(line)
         if m.get("installationId"):
             last[str(m["installationId"])] = m
+    return list(last.values())
+
+
+def _epic_new() -> list[dict]:
     out = []
-    for m in last.values():
+    for m in epic_installs():
         app, folder = str(m.get("artifactId") or ""), str(m.get("dir") or "")
         if not app or not folder or m.get("parentInstallationId") or m.get("namespace") == "ue":
             continue  # a part of another game, or Unreal Engine

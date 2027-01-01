@@ -30,9 +30,10 @@ _LINE = re.compile(r"offerId=\[([\w:.-]{3,60})\] (?:slug=\[([^\]]*)\]|externalTy
 _STATUS = re.compile(r"onGameStatusUpdated signal to SPA: (\[.*\])\s*$", re.M)
 _TASKBAR = re.compile(r"progress: value=(\d+), range=\[0, 100\], paused=(\w+), visible=(\w+)")
 _NOT_WHOLE = re.compile(r"\(trial\)|friend pass|\b(beta|demo|installer|cpt)\b", re.I)
+_NOT_DLC = re.compile(r"\b(beta|demo|test environment|edition(?! - )|trial)\b", re.I)
 
 _lock = threading.RLock()
-_kept: dict | None = None  # {"seen": {offer: {"slug": EA's short name, "shops": where it was bought, "" is EA}}, "offers": {offer: {"content", "name", "type", "ends", "asked"}}}
+_kept: dict | None = None  # {"seen": {offer: {"slug": EA's short name, "shops": where it was bought, "" is EA}}, "offers": {offer: {"content", "name", "type", "ends", "title", "asked"}}}
 _log = {"changed": None, "busy": {}}  # what the log said last: busy = offer -> {"pct", "paused"}
 
 
@@ -141,8 +142,20 @@ def games() -> list[dict]:
     return sorted(out, key=lambda e: e["id"])
 
 
+def extras(offers: list[str]) -> list[tuple[str, str]]:
+    """Your DLC for the game with these numbers, as far as the log showed them: [(offer, name)]. EA gives a game and its
+    DLC the same title number. Those bought at Steam or Epic belong there."""
+    _read_log()
+    with _lock:
+        k = _known()
+        titles = {(k["offers"].get(i) or {}).get("title") for i in offers} - {"", None}
+        found = {names.clean(o["name"]): offer for offer, it in k["seen"].items() if (o := k["offers"].get(offer)) and o.get("title") in titles
+                 and o["type"] in ("Addon", "Expansion", "None") and not _NOT_DLC.search(o["name"]) and not ended(offer) and (not it["shops"] or "" in it["shops"])}
+    return sorted(((offer, name) for name, offer in found.items() if name), key=lambda x: x[1].lower())
+
+
 def _ask(offers: list[str]) -> list[dict]:
-    query = f"query {{ legacyOffers(offerIds: {json.dumps(offers)}, locale: \"DEFAULT\") {{ offerId: id contentId displayName displayType useEndDate }} }}"
+    query = f"query {{ legacyOffers(offerIds: {json.dumps(offers)}, locale: \"DEFAULT\") {{ offerId: id contentId displayName displayType useEndDate primaryMasterTitleId }} }}"
     r = requests.get(CATALOGUE, params={"query": query}, timeout=20, headers={"User-Agent": "KURA game library", "Accept": "application/json"})
     r.raise_for_status()
     return [o for o in (r.json().get("data") or {}).get("legacyOffers") or [] if isinstance(o, dict)]
@@ -154,7 +167,7 @@ def learn(more: list[str]) -> bool:
     now = int(time.time())
     with _lock:
         offers = _known()["offers"]
-        want = [i for i in dict.fromkeys([*_known()["seen"], *more]) if i not in offers or "ends" not in offers[i] or (not offers[i]["content"] and now - offers[i]["asked"] > ASK_AGAIN)]
+        want = [i for i in dict.fromkeys([*_known()["seen"], *more]) if i not in offers or "title" not in offers[i] or (not offers[i]["content"] and now - offers[i]["asked"] > ASK_AGAIN)]
     if not want:
         return False
     try:
@@ -165,7 +178,7 @@ def learn(more: list[str]) -> bool:
                 for i in some:
                     o = found.get(i) or {}
                     offers[i] = {"content": str(o.get("contentId") or ""), "name": str(o.get("displayName") or ""), "type": str(o.get("displayType") or ""),
-                                 "ends": str(o.get("useEndDate") or ""), "asked": now}
+                                 "ends": str(o.get("useEndDate") or ""), "title": str(o.get("primaryMasterTitleId") or ""), "asked": now}
     except (requests.RequestException, ValueError, AttributeError) as exc:
         store.log(f"EA's catalogue didn't answer ({exc.__class__.__name__}); trying again at the next scan.", "warn")
     with _lock:

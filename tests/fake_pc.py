@@ -3,6 +3,7 @@
 import json
 import os
 import sqlite3
+import struct
 import sys
 from pathlib import Path
 
@@ -96,6 +97,75 @@ def news_answers(appid: str) -> dict:
          "url": "https://steamstore-a.akamaihd.net/news/externalpost/x/1" if i else "javascript:alert(1)"} for i in range(8)]}}
 
 
+# DLC on Steam: number -> (name, game, yours, its own download: "" none, or a system)
+DLC = {10001: ("Lantern Road - High Resolution Textures", 100, True, "windows"), 10002: ("Lantern Road: Crowns of the North", 100, True, "windows"),
+       10003: ("Lantern Road: The Glass Desert", 100, True, "windows"), 10004: ("Lantern Road - Royal Banner Pack", 100, True, ""),
+       10005: ("Lantern Road: The Old Expansion", 100, True, ""),  # not sold any more, and it doesn't say which game it's for
+       10006: ("Songs of the Road", 100, True, "macos"), 10007: ("Lantern Road: Only With Your Subscription", 100, False, ""),
+       **{10010 + i: (f"Lantern Road: {n}", 100, False, "") for i, n in enumerate((
+           "The Iron Coast", "Voices of the Old Kings", "Ships and Storms", "Court Fashion Pack", "The Salt Road", "Festivals", "Heirs and Houses",
+           "Map Painter's Kit", "The Long Siege", "Free Hat", "Cathedrals", "Beasts of the Hunt", "The Last Emperor", "Wandering Nobles"))},
+       20001: ("Ashfall Keep: The Drowned City", 200, True, "windows"), 20002: ("Ashfall Keep: Tides of Ash", 200, False, ""),
+       90001: ("Never Installed: The Attic", 900, True, ""), 90002: ("Never Installed: The Cellar", 900, False, "")}
+
+
+def dlc_answers(address: str, params: dict) -> dict:
+    """What the shops of Steam and GOG say about a game's DLC."""
+    import time
+    if "dlcforapp" in address:
+        price = lambda i: {} if i in (10017, 10019) else {"price_overview": {"currency": "ZAR", "initial": 32900, "final": 16450 if i == 10011 else 32900, "discount_percent": 50 if i == 10011 else 0}}
+        return {"status": 1, "appid": str(params["appid"]), "dlc": [
+            {"id": i, "name": n, "release_date": {"steam": str(int(time.time()) + 9 * 86400) if i == 10017 else "1600000000"}, **price(i)}
+            for i, (n, game, _, _) in DLC.items() if str(game) == str(params["appid"]) and i != 10005]}
+    sold = lambda i, title, when="2020-01-01T00:00:00+0200", url="https://www.gog.com/en/game/made_up": {"id": i, "title": title, "release_date": when, "links": {"product_card": url}}
+    return {"id": 1001, "expanded_dlcs": [sold(1004, "Bramble Court: The Cellar"), sold(1008, "Bramble Court: The Attic"), sold(1009, "Bramble Court [QA]", None),
+                                          sold(1010, "Bramble Court: The Trap", url="javascript:alert(1)")]} if address.endswith("/1001") else {"expanded_dlcs": []}
+
+
+def _packed(d: dict, words: list | None = None) -> bytes:
+    """Valve's own format in bytes, as in Steam's files."""
+    out = b""
+    for k, v in d.items():
+        if words is None:
+            key = k.encode() + b"\0"
+        else:
+            if k not in words:
+                words.append(k)
+            key = struct.pack("<I", words.index(k))
+        out += b"\0" + key + _packed(v, words) if isinstance(v, dict) else b"\2" + key + struct.pack("<i", v) if isinstance(v, int) else b"\1" + key + v.encode() + b"\0"
+    return out + b"\x08"
+
+
+def steam_knows(home: Path) -> None:
+    """Steam's list of your packages, and what it knows about your games."""
+    yours = [*OWNED, 900, *(i for i, d in DLC.items() if d[2])]
+    packages = {1: {"status": 0, "appids": {str(n): i for n, i in enumerate(yours) if i != 10004}}, 2: {"status": 2, "appids": {"0": 10004}},  # 2: not sold any more, still yours
+                3: {"status": 0, "appids": {"0": 10010}, "extended": {"freeweekend": "1", "expirytime": str(NOW - 86400)}},
+                4: {"status": 0, "appids": {"0": 10007}, "extended": {"mastersubscriptionappid": "77"}}}
+    data = struct.pack("<II", 0x06565528, 1) + b"".join(struct.pack("<I", i) + bytes(32) + _packed({str(i): {"packageid": i, **p}}) for i, p in packages.items())
+    (home / "appcache" / "appinfo").mkdir(parents=True)
+    (home / "appcache" / "packageinfo.vdf").write_bytes(data + struct.pack("<I", 0xFFFFFFFF))
+    apps = {}
+    for i, (name, game, yours, _) in DLC.items():
+        if yours:
+            apps[i] = {"appinfo": {"appid": i, "common": {"name": name, "type": "DLC", **({} if i == 10005 else {"parent": game})}}}
+    for game in (100, 200, 300, 900):
+        its = {i: d for i, d in DLC.items() if d[1] == game}
+        apps[game] = {"appinfo": {"appid": game, "common": {"name": OWNED.get(game, ""), "type": "Game"}, "extended": {"listofdlc": ",".join(map(str, its))},
+                                  "depots": {"1": {"config": {"oslist": "windows"}}, "baselanguages": "english",
+                                             **{str(i + 5): {"dlcappid": i, "config": {"oslist": d[3]}} for i, d in its.items() if d[3]}}}}
+    for shard in range(4):
+        words: list[str] = []
+        blobs = [(i, bytes(20) + _packed(x, words)) for i, x in apps.items() if i % 4 == shard]
+        index, at = b"", 0
+        for i, blob in blobs:
+            index += struct.pack("<3I", i, at, len(blob)) + bytes(68)
+            at += len(blob)
+        table, body = b"\0".join(w.encode() for w in words) + b"\0", b"".join(b for _, b in blobs)
+        (home / "appcache" / "appinfo" / f"appinfo_{shard:02x}.vdf").write_bytes(
+            struct.pack("<9I", 0x0756442A, 1, shard, 256, len(blobs), len(index), len(words), len(table), len(body)) + bytes(8) + index + table + body)
+
+
 def guide_answers(path: str, params: dict) -> dict:
     """Steam's service for guides: Lantern Road has some, other games have none."""
     if "QueryFiles" in path:
@@ -121,12 +191,14 @@ def write(path: Path, text: str, encoding: str = "utf-8") -> Path:
     return path
 
 
-def acf(library: Path, appid, name, played=0, flags=4, folder=None, size=0):
+def acf(library: Path, appid, name, played=0, flags=4, folder=None, size=0, dlc=()):
     folder = folder or name.replace(":", "")
     (library / "steamapps" / "common" / folder).mkdir(parents=True, exist_ok=True)
     write(library / "steamapps" / f"appmanifest_{appid}.acf",
           f'"AppState"\n{{\n\t"appid"\t\t"{appid}"\n\t"name"\t\t"{name}"\n\t"StateFlags"\t\t"{flags}"\n'
-          f'\t"SizeOnDisk"\t\t"{size}"\n\t"installdir"\t\t"{folder}"\n\t"LastPlayed"\t\t"{played}"\n\t"UserConfig"\n\t{{\n\t\t"language"\t\t"english"\n\t}}\n}}\n')
+          f'\t"SizeOnDisk"\t\t"{size}"\n\t"installdir"\t\t"{folder}"\n\t"LastPlayed"\t\t"{played}"\n'
+          + '\t"InstalledDepots"\n\t{\n' + "".join(f'\t\t"{i + 5}"\n\t\t{{\n\t\t\t"manifest"\t\t"1"\n\t\t\t"dlcappid"\t\t"{i}"\n\t\t}}\n' for i in dlc) + '\t}\n'
+          + f'\t"UserConfig"\n\t{{\n\t\t"language"\t\t"english"\n\t}}\n}}\n')
 
 
 def steam(root: Path) -> Path:
@@ -138,10 +210,11 @@ def steam(root: Path) -> Path:
     write(home / "config" / "loginusers.vdf",
           f'"users"\n{{\n\t"{ME - 1}"\n\t{{\n\t\t"PersonaName"\t\t"Old Friend"\n\t\t"MostRecent"\t\t"0"\n\t\t"Timestamp"\t\t"1798400000"\n\t}}\n'
           f'\t"{ME}"\n\t{{\n\t\t"PersonaName"\t\t"Test Ronin"\n\t\t"MostRecent"\t\t"1"\n\t\t"Timestamp"\t\t"1798300000"\n\t}}\n}}\n')
-    acf(home, 100, "Lantern Road", NOW - 3600)
+    steam_knows(home)
+    acf(home, 100, "Lantern Road", NOW - 3600, dlc=(10002, 10003))
     acf(home, 228980, "Steamworks Common Redistributables")
     acf(home, 1493710, "Proton Experimental")
-    acf(second, 200, "Ashfall Keep™ Deluxe Edition", NOW - 86400)
+    acf(second, 200, "Ashfall Keep™ Deluxe Edition", NOW - 86400, dlc=(20001,))
     acf(second, 300, "Paper Moon")
     acf(second, 301, "Paper Moon", folder="Paper Moon Remake")          # another game with the same name
     acf(second, 400, "Star Harbor 2", NOW - 9 * 86400)
@@ -177,6 +250,14 @@ def epic_new(root: Path):
              {**game, "installationId": "I3", "artifactId": "Snail", "dir": str(root / "Epic" / "Slow Boat"), "complete": False, "pendingVersion": "1"},
              {**game, "installationId": "I4", "artifactId": "Ghost", "dir": str(root / "Epic" / "Removed"), "complete": True, "version": "1"}]
     write(folder / "installations.jsonl", "\n".join(json.dumps(x) for x in lines) + "\n{ cut o")
+    mine = lambda app, item: {"appId": {"namespaceId": "ns9", "itemId": item, "appName": app}, "title": app, "owned": True}
+    item = lambda i, title, main=None, others=(): {"item": {"id": i, "title": title, "mainGameItem": {"id": main} if main else None, "dlcItemList": [{"id": o} for o in others]}}
+    cache = folder / "cache" / "prod"
+    write(cache / "account" / "made-up" / "library-cache.json", json.dumps({"items": [
+        mine("Gull", "item9"), mine("GullPart", "part1"), mine("GullMore", "part2"), mine("Snail", "item10"), mine("Heron", "item11"), "?"]}))
+    write(cache / "catalog-cache.json", json.dumps({"items": {
+        "a": item("item9", "Paper Harbor: The Voyage", others=("part1", "part2", "part3")), "b": item("part1", "Paper Harbor: The Voyage - Night Shift", "item9"),
+        "c": item("part2", "Harbor Lights", "item9"), "d": item("item10", "Slow Boat"), "e": item("item11", "Star Harbor 2", others=("part4",)), "f": "?"}}))
 
 
 def xbox(root: Path) -> Path:

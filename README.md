@@ -22,6 +22,7 @@
 | Same game twice | A game you have at two stores is one card. It names the store it's installed from; if nothing is installed, Steam goes first. **⋯** on the cover, or the ▾ next to **Launch** on its page, chooses another store |
 | Launch | Starts the game through its own launcher |
 | A game's page | Click a cover or a name: playtime, last played, achievements and a description |
+| DLC | The red **DLC** button on a game's page opens the list: what you have, what's on this PC and, for Steam and GOG, what you don't have. See [DLC](#dlc) |
 | News and patch notes | On a game's page, for games you have on Steam |
 | Drops and prices | From [Loot Radar](https://github.com/Winyshadow/loot-radar), if it runs on this PC (see below) |
 | PlayStation | Through GOG Galaxy. You see your games, playtime and trophies. A PC can't start them or see what's installed on the console, so they're never under **Installed** |
@@ -68,6 +69,24 @@ Everything is tested with made-up games. This is what was also done with real on
 - **PlayStation, Xbox, EA and GOG achievements** come from GOG Galaxy. Galaxy has to be opened now and then to stay up to date.
 - **Hunt the ones you miss:** on a game's page, press **Show all** under Achievements, then **Hunt**. K.U.R.A. looks for guides on Steam (a few seconds the first time; this needs your Steam key) and shows a tip and a link per achievement. **Pin it** keeps the ones you're working on. For games that aren't on Steam, use the YouTube button.
 - **Epic and Ubisoft** achievements aren't available. Games you marked as private on Steam are skipped.
+
+## DLC
+
+On the page of a game with DLC there's a small red **DLC** button. What the list can show depends on the store:
+
+| Store | Which are yours | Which are on this PC | Which others there are |
+| --- | --- | --- | --- |
+| Steam | Yes | Yes | Yes, with prices |
+| GOG | The ones GOG Galaxy lists; it can miss some | Yes | Yes, by name |
+| Epic | Yes, with Epic's new launcher | Yes | No |
+| EA | Only what the EA app showed in its log | No | No |
+| Ubisoft, Xbox, PlayStation and the others | No | No | No |
+
+- **Choose DLC in Steam** opens Steam's own window for that game. Pick **DLC** there and tick what you want. In the other stores you do that in the launcher itself. K.U.R.A. never installs or removes DLC.
+- **Part of the game** means a DLC has no download of its own: it's already in the game's files.
+- DLC that only comes with a subscription, such as EA Play, doesn't count as yours.
+- Steam writes its list of what you own now and then, so DLC you just bought can show up a few days late. If more people use Steam on this PC, their DLC can count too.
+- The names, prices and "yours" of Steam come from files that Valve doesn't describe. If Steam changes them, the list stays, but K.U.R.A. says that it can't see which are yours.
 
 ## With Loot Radar
 
@@ -142,6 +161,7 @@ If you install K.U.R.A. later, the installed one closes this copy and takes over
 | A game has no cover | Settings, **Look up missing covers by name**, asks Steam's shop. It sends the game's name, nothing else |
 | A hunt asks for your Steam key | Connect Steam in **Settings**. The guides come from Steam, also for PlayStation, Xbox and other games |
 | A hunt finds no guides | Not every game has one, and some guides use other names for the achievements. Try the link to all guides on Steam, or **Search YouTube** |
+| DLC you own says it isn't yours | Steam's list on this PC can be a few days behind: open Steam, and look again later. At GOG, open GOG Galaxy once |
 | No drops or prices | Look in Settings under **Loot Radar**. If it says that Loot Radar is closed, press **Start Loot Radar**. Drops also need its Twitch miner to be running |
 | The update didn't work | Nothing is lost. Press **Try again**, or download KURASetup.exe yourself and open it: it updates the K.U.R.A. you have |
 | It's all a mess | Quit, delete `library.json`, `library.json.bak` and `covers` in the data folder, and start again. Favourites and collections stay |
@@ -154,7 +174,7 @@ K.U.R.A. has no server of its own and collects nothing. There's no account to ma
 
 | What | Why |
 | --- | --- |
-| The launchers' own files and Windows' list of installed programs | To find your games. It never changes them. From GOG Galaxy's list it makes a copy to read |
+| The launchers' own files and Windows' list of installed programs | To find your games and DLC. It never changes them. From GOG Galaxy's list it makes a copy to read |
 | Windows' registry: where Loot Radar is | For the **Start Loot Radar** button. K.U.R.A. also writes there where it is itself, so Loot Radar can open it |
 | The newest lines of the EA app's and GOG Galaxy's logs | To see which games you have at EA, and how far an install is |
 | Which programs are running, and in which folder | To time your games. It doesn't look inside them |
@@ -167,11 +187,12 @@ K.U.R.A. has no server of its own and collects nothing. There's no account to ma
 | A cover or wide picture is missing | Steam's and GOG's picture servers | Which picture |
 | Once a day, while K.U.R.A. is on screen | GitHub | Only the request for the newest version of K.U.R.A. |
 | K.U.R.A. opens | Google Fonts | Only the request for the text font |
-| You open the page of a Steam game | Steam's public news | The game's number |
+| You open the page of a Steam game | Steam's public news, and its shop for the DLC and their prices | The game's number |
+| You open the page of a GOG game | GOG's public list, for the DLC | The game's number |
 | You open the list of achievements | Steam's and GOG's picture servers | Which pictures |
 | You connected Steam: once a day, on **Rescan** and after you played | Steam | Your key and your Steam number, for your games and achievements |
 | You open a hunt | Steam | Your key and the game's number, for its public guides and their makers' names. For a game from another store, first its name |
-| You have EA games | EA's public catalogue | The games' numbers, to learn what they're called |
+| You have EA games | EA's public catalogue | The numbers of the games and DLC, to learn what they're called |
 | You signed in to Ubisoft: once a day and on **Rescan** | Ubisoft | The code to stay signed in, for your list of games. It uses Ubisoft Connect's public app number and K.U.R.A.'s own name |
 | The same, every two weeks | GitHub | Only the request for a public list of Ubisoft's game names |
 | You press Install on an Xbox game | Microsoft's public store list | The game's number |

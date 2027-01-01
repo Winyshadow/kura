@@ -217,9 +217,9 @@ def test_but_not_when_the_ea_app_named_only_a_few(pc, monkeypatch):
     assert {c["name"] for c in library.merge_copies(raw)} == {"Racer One", "Racer Three", "Racer Four"}
 
 
-def test_numbers_from_before_are_asked_again_for_their_end(ea_app):
+def test_numbers_from_before_are_asked_again_for_what_is_new(ea_app):
     log, asked = ea_app
-    del ea._known()["offers"]["Origin.OFR.50.7"]["ends"], asked[:]
+    del ea._known()["offers"]["Origin.OFR.50.7"]["title"], asked[:]
     assert ea.learn([]) and asked == ["Origin.OFR.50.7"] and ea.ended("Origin.OFR.50.7") and not ea.ended("Origin.OFR.50.8")
 
 

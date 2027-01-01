@@ -31,6 +31,7 @@ The owner is not a programmer: explain changes in plain words, prefer tables, an
 | The Ubisoft sign-in: its window (a program of its own), its questions | `app/signin.py`, `app/ubisoftweb.py` |
 | What's in PC Game Pass | `app/gamepass.py` |
 | Achievements, descriptions | `app/achievements.py` |
+| DLC on a game's page, per store; Steam's own files for it (Valve doesn't describe them) | `app/dlc.py`, `app/steamfiles.py` |
 | The hunt: guides on Steam for achievements you miss, pins (through Steam's service with the key, never its website) | `app/guides.py` |
 | Twitch drops and prices from Loot Radar (only its harmless questions, never `/api/state`) | `app/radar.py` |
 | Open, Start or Get Loot Radar, and telling it where K.U.R.A. is (registry) | `app/sister.py` |
