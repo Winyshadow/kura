@@ -49,6 +49,7 @@ def test_settings_start_with_the_platforms(web, pc):
     assert menu == ["platforms", "radar", "look", "about"] == re.findall(r'id="part-(\w+)"', page)
     assert re.findall(r'class="plat" id="(\w+)"', page) == ["steam", "galaxy", "ubisoft", "xbox"]
     assert sorted(re.findall(r'data-setting="(\w+)"', page)) == ["game_pass", "gate", "loot_radar", "name_covers"]
+    assert page.count('class="new"') == 2 == page.count("hidden>!</span>")  # the marks for a new version: not there until there is one
     assert web.get("/web/loot-radar.webp", headers=HOST).status_code == 200
 
 

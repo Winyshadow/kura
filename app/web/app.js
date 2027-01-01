@@ -840,7 +840,9 @@ function drawUpdate(now) {
   updateSig = sig;
   drawSettings();
   const note = $("#update-note");
-  note.hidden = !u.available || u.job === "working"; note.textContent = `K.U.R.A. ${u.latest} is out`;
+  note.hidden = !u.available || u.job === "working";
+  for (const mark of document.querySelectorAll(".new")) mark.hidden = note.hidden;  // next to Settings and About
+  note.textContent = `K.U.R.A. ${u.latest} is out`;
   $("#update-state").textContent = u.job ? u.note : u.available ? `K.U.R.A. ${u.latest} is out.` + (u.installed ? " It downloads, closes and opens again by itself. Your data stays." : "")
     : u.error || (u.checked ? `No newer version. Last looked ${ago(u.checked).toLowerCase()}.` : "");
   const press = (path, text, className = "") => {

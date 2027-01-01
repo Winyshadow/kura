@@ -122,7 +122,7 @@ Closing the window leaves K.U.R.A. in the tray, so it opens again at once. The r
 
 ## Update it
 
-When there's a new version, **K.U.R.A. ... is out** appears at the top. Click it, then press **Update K.U.R.A.** It downloads the new version, closes, and opens again by itself. Your favourites, settings and sign-ins stay. **Look for updates**, under **About** in Settings, checks right away.
+When there's a new version, **K.U.R.A. ... is out** appears at the top, and a yellow exclamation mark next to **Settings** and **About**. Click the text at the top, then press **Update K.U.R.A.** It downloads the new version, closes, and opens again by itself. Your favourites, settings and sign-ins stay. **Look for updates**, under **About** in Settings, checks right away.
 
 ## Remove it
 

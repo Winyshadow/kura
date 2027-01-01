@@ -22,6 +22,7 @@ The base is shared by all Solitary_Samurai apps, so K.U.R.A. and Loot Radar look
 | --- | --- | --- |
 | Vault red (main accent) | `#F43214` | Main buttons, selected items, progress, the symbol. Put near-black text `#1A0503` on it |
 | Blood red (shared) | `#D6323A` | Only the "by solitary_samurai" credit |
+| Notice yellow | `#FFC53D` | Only the round ! next to Settings and About when a new version is out. Near-black text `#1A1403` on it |
 | Page background (shared) | `#070708` | |
 | App shell (shared) | `#0B0B0D` | Top bar, window title bar |
 | Raised areas (shared) | `#15141A` | |

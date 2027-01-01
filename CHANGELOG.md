@@ -10,6 +10,7 @@ Settings made over: a menu on the left, and one part at a time.
 - **Loot Radar** has its own part, with its icon, what it shows now, its button and its switch.
 - **Look and covers** has the switches for the gate and for missing covers.
 - **About** has the version and updates, the welcome page, and a new button: **Open the folder** shows where your favourites, settings and covers are saved.
+- **A yellow exclamation mark** next to **Settings** and **About** shows that a new version is out.
 - K.U.R.A. now says **Link** and **Unlink** everywhere for your platforms, also on the welcome page.
 
 ## 0.10.0 (1 January 2027)
