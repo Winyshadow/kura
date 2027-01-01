@@ -12,7 +12,7 @@
 | --- | --- |
 | Home | Your last played games with a big picture and **Launch**, then your most played, drops you can earn now and games you nearly finished |
 | Library | The games installed from Steam, Epic, GOG, EA, Ubisoft, Xbox, Battle.net, Rockstar and Riot (Amazon too), each with its store. No logins needed. Your whole EA library too, if you use the EA app |
-| Not installed | Every Steam game you own, once you connect Steam (see below). If you use GOG Galaxy, the other games it knows about too |
+| Not installed | Every Steam game you own, once you link Steam (see below). If you use GOG Galaxy, the other games it knows about too |
 | Install | For Steam, Epic, GOG, Xbox, EA, Ubisoft and Amazon. The store's launcher asks where to install, and K.U.R.A. comes back when you've answered. GOG installs in the background, in Galaxy's usual folder, after K.U.R.A. asks if you're sure. Xbox opens at the game, and you press Install there. For EA, K.U.R.A. presses **Get the game** and **Download** in the EA app for you, up to its question where to install it. That takes a few seconds. In another language than English, press Download yourself. A bar shows that it's busy, with a percentage for Steam, GOG, EA and Ubisoft. The button changes to **Launch** when it's done |
 | Uninstall | **⋯** on an installed game, or next to **Installed** on its page. K.U.R.A. asks first, then the store or the game's own uninstaller removes it; K.U.R.A. never deletes game files itself. Savegames can go with a game, so check that the store saves them online. For Xbox games it opens Windows' list of apps, where you choose Uninstall |
 | Suggested | Games you own but hardly played, closest to what you play most, each with the reason. **✕** takes one out. Needs GOG Galaxy, which knows what kind of game each one is |
@@ -35,20 +35,20 @@
 
 **Ubisoft:** GOG Galaxy can't connect to Ubisoft any more, so sign in from K.U.R.A. itself.
 
-1. Open **Settings** and press **Sign in to Ubisoft**. A window with Ubisoft's own page opens.
+1. Open **Settings** and press **Link Ubisoft**. A window with Ubisoft's own page opens.
 2. Sign in with your email and password, and leave **Keep me logged** on. The window closes by itself.
-3. Your Ubisoft games appear within a few seconds. **Disconnect** deletes the sign-in from this PC.
+3. Your Ubisoft games appear within a few seconds. **Unlink Ubisoft**, under **Details**, deletes the sign-in from this PC.
 
 Ubisoft has no official way for small apps, so this could stop working one day. The rest of K.U.R.A. doesn't need it.
 
 **Only Steam, without GOG Galaxy:**
 
-1. In K.U.R.A., open **Settings**. At the top is **Your Steam library**.
+1. In K.U.R.A., open **Settings** and press **Link Steam**.
 2. Click **Steam's key page**. It opens in your browser; sign in to Steam there.
 3. If a key is already shown (you made one for Loot Radar, for example), copy it. If not, type `localhost` as the domain name, register, and copy the key you get.
-4. Paste it in K.U.R.A. and press **Connect**.
+4. Paste it in K.U.R.A. and press **Link**.
 
-Keep the key to yourself, like a password. **Disconnect** deletes it from this PC.
+Keep the key to yourself, like a password. **Unlink Steam**, under **Details**, deletes it from this PC.
 
 ## What was tried
 
@@ -91,7 +91,7 @@ On the page of a game with DLC there's a small red **DLC** button. What the list
 
 ## With Loot Radar
 
-Nothing to set up: when Loot Radar runs, K.U.R.A. finds it within a minute or so. **Settings** says whether it's connected and has a switch to turn it off. The button there, which is also on the welcome page and next to a game's Twitch drops, fits what's needed:
+Nothing to set up: when Loot Radar runs, K.U.R.A. finds it within a minute or so. **Settings**, under **Loot Radar**, says whether it's connected and has a switch to turn it off. The button there, which is also on the welcome page and next to a game's Twitch drops, fits what's needed:
 
 | Loot Radar is | The button | What it does |
 | --- | --- | --- |
@@ -110,11 +110,11 @@ Nothing to set up: when Loot Radar runs, K.U.R.A. finds it within a minute or so
 3. Click through the setup. It's for your Windows user only, so it doesn't ask for an administrator.
 4. K.U.R.A. opens in its own window. Later you find it in the Start menu, as **KURA**.
 
-The first time, a welcome page shows which games were found and which stores you can connect. All of that is optional. You find the page again in **Settings**, under **About**.
+The first time, a welcome page shows which games were found and which platforms you can link. All of that is optional. You find the page again in **Settings**, under **About**.
 
 ![The welcome page, shown with made-up games](docs/welcome.jpg)
 
-To skip the gate when K.U.R.A. opens, click or press any key. To turn it off, use **Settings**.
+To skip the gate when K.U.R.A. opens, click or press any key. To turn it off, use **Settings**, under **Look and covers**.
 
 ## Stop it
 
@@ -130,9 +130,9 @@ Windows **Settings**, **Apps**, **Installed apps**, **K.U.R.A.**, **Uninstall**.
 
 ## Where it keeps your things
 
-In the folder `%LOCALAPPDATA%\KURA`. To open it, press **Windows key + R**, paste that and press Enter. Below, this is called the data folder.
+In the folder `%LOCALAPPDATA%\KURA`. To open it, press **Windows key + R**, paste that and press Enter, or press **Open the folder** in **Settings**, under **About**. Below, this is called the data folder.
 
-**To a new PC, or as a backup:** quit K.U.R.A. and copy that folder. On the new PC, install K.U.R.A., quit it, and put your copy in the same place. Then connect Steam and Ubisoft again in Settings: what's saved for them only works on the PC where you entered it.
+**To a new PC, or as a backup:** quit K.U.R.A. and copy that folder. On the new PC, install K.U.R.A., quit it, and put your copy in the same place. Then link Steam and Ubisoft again in Settings: what's saved for them only works on the PC where you entered it.
 
 Only `user.json` (favourites, collections, pinned achievements, hidden games and settings) and `playtime.json` (time counted by K.U.R.A.) can't be made again. K.U.R.A. keeps a spare of each (`.bak`) and uses it by itself if the first one gets damaged.
 
@@ -160,8 +160,8 @@ If you install K.U.R.A. later, the installed one closes this copy and takes over
 | The Xbox app shows a game you can't install | You own it for the console only. **Hide from library** (under **⋯** on the cover) takes it out of your list |
 | "Didn't start" | The message says why, usually that the launcher isn't on this PC |
 | A button says "Start it from ..." | K.U.R.A. lists that game but doesn't know its start command yet |
-| A game has no cover | Settings, **Look up missing covers by name**, asks Steam's shop. It sends the game's name, nothing else |
-| A hunt asks for your Steam key | Connect Steam in **Settings**. The guides come from Steam, also for PlayStation, Xbox and other games |
+| A game has no cover | Settings, **Look and covers**, **Look up missing covers by name**, asks Steam's shop. It sends the game's name, nothing else |
+| A hunt asks for your Steam key | Link Steam in **Settings**. The guides come from Steam, also for PlayStation, Xbox and other games |
 | A hunt finds no guides | Not every game has one, and some guides use other names for the achievements. Try the link to all guides on Steam, or **Search YouTube** |
 | DLC you own says it isn't yours | Steam's list on this PC can be a few days behind: open Steam, and look again later. At GOG, open GOG Galaxy once |
 | No drops or prices | Look in Settings under **Loot Radar**. If it says that Loot Radar is closed, press **Start Loot Radar**. Drops also need its Twitch miner to be running |
@@ -192,7 +192,7 @@ K.U.R.A. has no server of its own and collects nothing. There's no account to ma
 | You open the page of a Steam game | Steam's public news, and its shop for the DLC and their prices | The game's number |
 | You open the page of a GOG game | GOG's public list, for the DLC | The game's number |
 | You open the list of achievements | Steam's and GOG's picture servers | Which pictures |
-| You connected Steam: once a day, on **Rescan** and after you played | Steam | Your key and your Steam number, for your games and achievements |
+| You linked Steam: once a day, on **Rescan** and after you played | Steam | Your key and your Steam number, for your games and achievements |
 | You open a hunt | Steam | Your key and the game's number, for its public guides and their makers' names. For a game from another store, first its name |
 | You have EA games | EA's public catalogue | The numbers of the games and DLC, to learn what they're called |
 | You signed in to Ubisoft: once a day and on **Rescan** | Ubisoft | The code to stay signed in, for your list of games. It uses Ubisoft Connect's public app number and K.U.R.A.'s own name |

@@ -205,7 +205,7 @@ function draw() {
   drawGame(); drawHunt();
 }
 
-// ---------------------------------------------------------------- the welcome page: what was found, and what else you can connect
+// ---------------------------------------------------------------- the welcome page: what was found, and what else you can link
 let startSig = "";
 const steamViaGalaxy = () => !!lib.galaxy && !lib.steam.connected && lib.games.some(g => g.copies.some(c => c.store === "steam" && c.can_install && !c.installing));
 function drawStart() {
@@ -216,21 +216,21 @@ function drawStart() {
   startSig = sig;
   const here = Object.keys(lib.stores).map(s => [s, of(s, c => c.installed)]).filter(([, n]) => n);
   $("#found").replaceChildren(...games.length ? [el("b", {}, games.length === 1 ? "1 game is installed" : `${games.length} games are installed`), ...here.map(([s, n]) => el("span", {}, `${storeName(s)} `, el("i", {}, String(n))))]
-    : [el("b", {}, busy ? "Looking for your games…" : "No installed games found"), busy ? "" : el("small", {}, "That's fine. Connect a store below and install one from K.U.R.A., or install it with its launcher and press Rescan.")]);
+    : [el("b", {}, busy ? "Looking for your games…" : "No installed games found"), busy ? "" : el("small", {}, "That's fine. Link a platform below and install one from K.U.R.A., or install it with its launcher and press Rescan.")]);
 
-  const step = (name, done, text, ...acts) => el("div", { className: "step" + (done ? " done" : "") }, el("div", {}, el("b", {}, name), el("small", {}, text)), done ? el("em", {}, "Connected") : null, ...acts);
+  const step = (name, done, text, ...acts) => el("div", { className: "step" + (done ? " done" : "") }, el("div", {}, el("b", {}, name), el("small", {}, text)), done ? el("em", {}, name === "Loot Radar" ? "Connected" : name === "EA" ? "Found" : "Linked") : null, ...acts);
   const again = () => el("button", { type: "button", disabled: lib.scanning, onclick: () => $("#rescan").click() }, "Rescan");
-  const n = (many, one) => `${many.toLocaleString()} ${many === 1 ? one : one + "s"}`;
+  const n = howMany;
   const s = lib.steam, u = lib.ubisoft, r = lib.radar, viaGalaxy = steamViaGalaxy(), ea = of("ea", () => true);
   $("#connect").replaceChildren(...[
     s.connected ? step("Steam", true, `${n(s.owned, "game")}, as ${s.name}.`)
       : step("Steam", false, viaGalaxy ? "GOG Galaxy already lists your Steam games. With a free key from Steam you also get your achievements, and tips for the ones you miss."
-        : "Every Steam game you own, and your achievements. It takes about two minutes: Steam gives you a free key to paste here.", el("a", { className: "ghost", href: "#/settings", onclick: () => setTimeout(() => $("#steam-key").focus(), 50) }, "Connect Steam")),
+        : "Every Steam game you own, and your achievements. It takes about two minutes: Steam gives you a free key to paste here.", el("button", { type: "button", onclick: () => toSettings("platforms", "steam") }, "Link Steam")),
     lib.galaxy ? step("GOG Galaxy", true, `It shows ${n(lib.galaxy, "game")}, from every store you connected there.`)
       : lib.here.includes("gog") ? step("GOG Galaxy", false, "It's on this PC, but doesn't show any games yet. Connect your stores in its Settings, under Integrations. Then press Rescan here.", again())
       : step("GOG Galaxy", false, "GOG's free app can list your games from GOG, Epic, Xbox, PlayStation and more. Connect those stores there, and K.U.R.A. shows them too.", outside("https://www.gog.com/galaxy", "Get GOG Galaxy", "ghost")),
     u.connected ? step("Ubisoft", true, `${n(u.owned, "game")}, as ${u.name}.`)
-      : lib.here.includes("ubisoft") ? step("Ubisoft", false, u.error || "Sign in once, on Ubisoft's own page. K.U.R.A. doesn't read your password.", el("button", { type: "button", disabled: u.waiting, onclick: signInToUbisoft }, u.waiting ? "Waiting for you to sign in…" : "Sign in to Ubisoft")) : null,
+      : lib.here.includes("ubisoft") ? step("Ubisoft", false, u.error || "Sign in once, on Ubisoft's own page. K.U.R.A. doesn't read your password.", el("button", { type: "button", disabled: u.waiting, onclick: signInToUbisoft }, u.waiting ? "Waiting for you to sign in…" : "Link Ubisoft")) : null,
     !lib.here.includes("ea") ? null : ea ? step("EA", true, `${n(ea, "game")}, from the EA app.`)
       : step("EA", false, "Open the EA app once and look at your library there. Then press Rescan here.", again()),
     !r.on || !r.state ? null : r.state === "on" ? step("Loot Radar", true, "Its Twitch drops and prices show with your games.")
@@ -284,8 +284,8 @@ function drawHome() {
 
 function emptyWords(box) {
   const [title, text] = lib.scanning || !lib.scanned_at ? ["Opening the storehouse…", "Looking for your games. The first time takes a few seconds."]
-    : ["No games found on this PC", "Install a game with Steam or another launcher, then press Rescan. Or connect a store, to see what you own and install it from here."];
-  box.replaceChildren(el("b", {}, title), text, ...(lib.scanning || !lib.scanned_at ? [] : [el("a", { className: "button", href: "#/start" }, "Connect a store")]));
+    : ["No games found on this PC", "Install a game with Steam or another launcher, then press Rescan. Or link a platform, to see what you own and install it from here."];
+  box.replaceChildren(el("b", {}, title), text, ...(lib.scanning || !lib.scanned_at ? [] : [el("a", { className: "button", href: "#/start" }, "Link a platform")]));
 }
 
 // ---------------------------------------------------------------- the library: filters on top, covers with their names
@@ -819,7 +819,7 @@ function guidesPart(d, busy, missing) {
   return el("section", {}, el("h2", {}, "Guides on Steam"),
     ...(d?.guides || []).map(x => { const a = outside(x.url, null, "guide"); a.append(el("b", {}, x.title), el("small", {}, x.tells ? `Explains ${x.tells} of the ${missing} you're missing` : `Lists ${x.names} of the ${missing} you're missing`)); return a; }),
     words ? el("p", { className: "fine" }, words) : null,
-    d?.state === "nokey" ? el("p", { className: "fine" }, el("a", { className: "link", href: "#/settings" }, "Connect Steam in Settings")) : null,
+    d?.state === "nokey" ? el("p", { className: "fine" }, el("button", { type: "button", className: "link", onclick: () => toSettings("platforms", "steam") }, "Link Steam in Settings")) : null,
     d?.all ? el("p", { className: "fine" }, outside(d.all, "All achievement guides on Steam")) : null);
 }
 
@@ -838,6 +838,7 @@ function drawUpdate(now) {
   const u = update, sig = JSON.stringify(u);
   if (sig === updateSig) return;
   updateSig = sig;
+  drawSettings();
   const note = $("#update-note");
   note.hidden = !u.available || u.job === "working"; note.textContent = `K.U.R.A. ${u.latest} is out`;
   $("#update-state").textContent = u.job ? u.note : u.available ? `K.U.R.A. ${u.latest} is out.` + (u.installed ? " It downloads, closes and opens again by itself. Your data stays." : "")
@@ -853,51 +854,114 @@ function drawUpdate(now) {
   $("#update-button").replaceChildren(u.job === "working" ? "" : !u.available ? press("/api/update/look", "Look for updates")
     : u.installed ? press("/api/update", u.job === "failed" ? "Try again" : "Update K.U.R.A.", "strong") : outside(u.page, "See the new version", "ghost"));
 }
-$("#update-note").onclick = () => setTimeout(() => $("#update-state").scrollIntoView({ block: "center" }), 50);
-
-const READERS = { steam: "Steam", epic: "Epic", gog: "GOG", programs: "Windows' list of installed programs", ubisoft: "Ubisoft Connect", xbox: "Xbox", galaxy: "GOG Galaxy", ea: "The EA app" };
-function drawSettings() {
-  for (const box of document.querySelectorAll("[data-setting]")) box.checked = settings[box.dataset.setting];
-  $("#version").textContent = settings.version;
-  $("#data-folder").textContent = settings.data;
-  $("#moved").hidden = !settings.moved_from; $("#moved code").textContent = settings.moved_from;
-  drawSteam(); drawUbisoft();
-  $("#game-pass").hidden = !lib.games.some(g => g.copies.some(c => c.store === "xbox"));
-  const r = lib.radar;
-  $("#radar-state").textContent = !r.on ? "Switched off."
-    : r.state === "on" ? `Connected. ${r.drops} ${r.drops === 1 ? "game has" : "games have"} Twitch drops, and it watches ${r.deals} ${r.deals === 1 ? "price" : "prices"}.`
-    : r.starting ? "Starting. This can take a moment." : r.state === "off" ? `${r.here ? "It's on this PC, but closed." : "K.U.R.A. can't find it on this PC."} Everything else in K.U.R.A. works without it.` : "Looking for it…";
-  const button = radarButton();
-  if ($("#radar-button").textContent !== (button?.textContent || "")) $("#radar-button").replaceChildren(button || "");
-  const copies = lib.games.flatMap(g => g.copies).filter(c => !c.maybe);
-  $("#store-table tbody").replaceChildren(...Object.keys(lib.stores).map(s => {
-    const mine = copies.filter(c => c.store === s), here = mine.filter(c => c.installed).length;
-    return el("tr", {}, el("td", {}, storeName(s)), el("td", {}, mine.length ? mine.length.toLocaleString() : "–"), el("td", {}, here ? String(here) : "–"));
-  }));
-  $("#store-errors").replaceChildren(...Object.keys(lib.errors || {}).map(r => el("p", {}, el("b", {}, `Couldn't read ${READERS[r] || r}. `), "Its games are shown as they were last time.")));
+// ---- Settings: a menu on the left and one part at a time. Coming here always starts at Platforms.
+let part = "platforms", unfolded = "", going = null;  // the part you see, the platform whose details are open, and where a link wants to go
+function toSettings(...where) {  // from a link: to one part, or to the details of one platform
+  if (was === "settings") return showPart(...where);
+  going = where; location.hash = "#/settings";
+}
+function showPart(name = "platforms", platform = "") {
+  part = name; unfolded = platform;
+  drawSettings();
+  scrollTo(0, 0);
+  if (platform === "steam") $("#steam-key").focus({ preventScroll: true });
+}
+const fold = id => { unfolded = unfolded === id ? "" : id; drawSettings(); if (unfolded === "steam") $("#steam-key").focus({ preventScroll: true }); };
+$("#update-note").onclick = e => { e.preventDefault(); toSettings("about"); };
+$(".tabs [data-page=settings]").onclick = () => { if (was === "settings") showPart(); };  // already here: back to the first part
+for (const b of document.querySelectorAll("#parts button")) b.onclick = () => showPart(b.dataset.part);
+for (const p of document.querySelectorAll(".plat")) {  // the line of each platform: name, what it gives, two numbers, how it is, and its buttons
+  const number = (name, label) => el("span", { className: "number" }, el("b", { className: name }), el("small", {}, label));
+  p.prepend(el("div", { className: "line" }, el("b", {}, p.dataset.name), el("small", { className: "says" }), number("games", "games"), number("here", "installed"), el("span", { className: "state" }),
+    el("span", { className: "does" }, $(".own", p), el("button", { type: "button", className: "first" }), el("button", { type: "button", className: "second" }))));
 }
 
-function drawSteam() {
-  const s = lib.steam, days = ago(s.synced_at).toLowerCase();
+const howMany = (n, one) => `${n.toLocaleString()} ${n === 1 ? one : one + "s"}`;
+const write = (e, text) => { if (e.textContent !== text) e.textContent = text; };
+function drawSettings() {
+  if (!shows("settings")) return;
+  for (const b of document.querySelectorAll("#parts button")) { b.classList.toggle("on", b.dataset.part === part); b.setAttribute("aria-current", b.dataset.part === part); }
+  for (const p of document.querySelectorAll(".part")) p.hidden = p.id !== "part-" + part;
+  for (const box of document.querySelectorAll("[data-setting]")) box.checked = settings[box.dataset.setting];
+  const says = (name, text) => write($(`#parts [data-part=${name}] small`), text);
+  says("platforms", drawPlatforms());
+  says("radar", drawRadar());
+  says("about", update.available ? `${update.latest} is out` : `Version ${settings.version}`);
+  write($("#version"), settings.version);
+  $("#moved").hidden = !settings.moved_from; write($("#moved code"), settings.moved_from || "");
+}
+
+const UNREAD = "K.U.R.A. couldn't read it. Its games are shown as they were last time.";
+const OTHERS = { epic: "Epic", programs: "Windows' list of installed programs", ea: "the EA app" };  // readers without a line of their own
+function drawPlatforms() {
+  const s = lib.steam, u = lib.ubisoft, broken = lib.errors || {}, pass = settings.game_pass, count = {};
+  for (const c of lib.games.flatMap(g => g.copies)) if (!c.maybe) { const n = count[c.store] ||= [0, 0]; n[0]++; if (c.installed) n[1]++; }
+  const again = { text: "Try again", act: () => $("#rescan").click(), off: lib.scanning };
+  const details = id => ({ text: unfolded === id ? "Less ▴" : "Details ▾", act: () => fold(id), folds: true });
+  const how = (id, text) => ({ text: unfolded === id ? "Close" : text, act: () => fold(id), folds: true, strong: unfolded !== id });
+  const signIn = text => ({ text: u.waiting ? "Waiting for you…" : text, act: signInToUbisoft, off: u.waiting, strong: true });
+  const checked = a => `Linked as ${a.name}.${a.synced_at ? ` Checked ${ago(a.synced_at).toLowerCase()}.` : ""} K.U.R.A. looks again once a day, or when you press Rescan.`;
+  const lines = {
+    steam: { store: "steam", linked: s.connected, problem: broken.steam ? UNREAD : s.connected && s.error,
+      says: s.connected ? `Every game you own, and your achievements. As ${s.name}.` : steamViaGalaxy() ? "GOG Galaxy already lists your Steam games. Link Steam too for your achievements, and tips for the ones you miss."
+        : "Link it to see every game you own, and your achievements. It takes about two minutes.",
+      first: (broken.steam || s.connected && s.error) && again, second: s.connected ? details("steam") : how("steam", "Link Steam") },
+    galaxy: { store: "gog", linked: !!lib.galaxy, problem: (broken.galaxy || broken.gog) && UNREAD,
+      says: lib.galaxy ? `It shows ${howMany(lib.galaxy, "game")}, from every store you connected there. The numbers here are GOG's own.`
+        : `GOG's free app. Connect your other stores there, and K.U.R.A. shows those games too.${lib.here.includes("gog") ? " It's on this PC, but doesn't show any games yet." : ""}`,
+      first: (broken.galaxy || broken.gog) && again, second: lib.galaxy ? details("galaxy") : how("galaxy", "How to link it") },
+    ubisoft: { store: "ubisoft", linked: u.connected, problem: broken.ubisoft ? UNREAD : u.error,
+      says: u.connected ? `Every game you own, and Install opens the right one. As ${u.name}.` : "Sign in once on Ubisoft's own page to see every game you own. K.U.R.A. doesn't read your password.",
+      first: u.connected ? (u.error || u.waiting ? signIn("Sign in again") : broken.ubisoft && again) : signIn("Link Ubisoft"), second: u.connected && !u.waiting && details("ubisoft") },
+    xbox: { store: "xbox", problem: broken.xbox && UNREAD,
+      says: pass ? "Installed games, and games you played that are in PC Game Pass." : "Installed games show by themselves. Do you have PC Game Pass? Then switch it on.",
+      first: broken.xbox && again, second: details("xbox") },
+  };
+  for (const [id, l] of Object.entries(lines)) {
+    const box = $("#" + id), [games, here] = count[l.store] || [0, 0], state = $(".state", box);
+    write($(".says", box), l.problem || l.says); write($(".games", box), games.toLocaleString()); write($(".here", box), here.toLocaleString());
+    write(state, l.problem ? "Needs a look" : l.linked ? "Linked" : "linked" in l ? "Not linked" : "");
+    state.classList.toggle("bad", !!l.problem); state.classList.toggle("ok", !l.problem && !!l.linked);
+    for (const which of ["first", "second"]) {
+      const b = $("." + which, box), want = l[which];
+      b.hidden = !want;
+      if (!want) continue;
+      write(b, want.text); b.onclick = want.act; b.disabled = !!want.off; b.classList.toggle("strong", !!want.strong);
+      if (want.folds) { b.setAttribute("aria-expanded", unfolded === id); b.setAttribute("aria-controls", id + "-more"); }
+    }
+    $(".more", box).hidden = unfolded !== id && !(id === "ubisoft" && u.waiting);
+  }
   $("#steam .off").hidden = s.connected; $("#steam .on").hidden = !s.connected;
-  $("#steam-name").textContent = `Connected as ${s.name}`;
-  $("#steam-count").textContent = `${s.owned} ${s.owned === 1 ? "game" : "games"}` + (s.synced_at ? ` · checked ${days}` : "") + ". K.U.R.A. looks again once a day, or when you press Rescan.";
-  const p = $("#steam .on .problem"); p.hidden = !s.error; p.textContent = s.error;
-  $("#steam-galaxy").hidden = !steamViaGalaxy();
+  write($("#steam-linked"), checked(s));
   const profile = $("#steam-profile"), who = $("#steam-who");
   if (!s.here) profile.hidden = false;
   who.hidden = !s.here || !profile.hidden;
-  who.replaceChildren("For ", el("b", {}, s.here), ", who uses Steam on this PC. ", el("button", { type: "button", className: "link", onclick: () => { profile.hidden = false; who.hidden = true; profile.focus(); } }, "Someone else?"));
+  if (who.dataset.name !== s.here) {
+    who.dataset.name = s.here;
+    who.replaceChildren("For ", el("b", {}, s.here), ", who uses Steam on this PC. ", el("button", { type: "button", className: "link", onclick: () => { profile.hidden = false; who.hidden = true; profile.focus(); } }, "Someone else?"));
+  }
+  $("#galaxy .off").hidden = !!lib.galaxy; $("#galaxy .on").hidden = !lib.galaxy; $("#galaxy-get").hidden = lib.here.includes("gog");
+  $("#ubisoft .off").hidden = !u.waiting; $("#ubisoft .on").hidden = !u.connected || u.waiting; $("#ubisoft-stop").hidden = !u.connected || u.waiting;
+  write($("#ubisoft-linked"), checked(u));
+
+  const own = Object.values(lines).map(l => l.store), others = Object.keys(lib.stores).filter(st => count[st] && !own.includes(st));
+  const notes = [...Object.keys(broken).filter(r => OTHERS[r]).map(r => `K.U.R.A. couldn't read ${OTHERS[r]}. Those games are shown as they were last time.`),
+    lib.here.includes("ea") && !count.ea && "EA: open the EA app once and look at your library there. Then press Rescan here."].filter(Boolean);
+  write($("#others-lead"), others.length ? `Nothing to link here. K.U.R.A. reads these from your PC${lib.galaxy ? " and from GOG Galaxy" : ""}.` : "Games from Epic, EA and other launchers show here as soon as they're on this PC.");
+  $("#others").replaceChildren(...others.map(st => el("div", {}, el("b", {}, storeName(st)), el("span", {}, howMany(count[st][0], "game")), el("span", {}, st === "psn" ? "on the console" : `${count[st][1].toLocaleString()} installed`))));
+  $("#others-notes").replaceChildren(...notes.map(text => el("p", { className: "problem" }, text)));
+  const bad = Object.values(lines).filter(l => l.problem).length + notes.length, linked = Object.values(lines).filter(l => l.linked).length;
+  return bad ? `${bad} ${bad === 1 ? "needs" : "need"} a look` : `${linked} of 3 linked`;
 }
 
-function drawUbisoft() {
-  const u = lib.ubisoft, box = $("#ubisoft"), problem = $(".problem", box);
-  $(".off", box).hidden = u.connected; $(".on", box).hidden = !u.connected;
-  $("#ubisoft-name").textContent = `Connected as ${u.name}`;
-  $("#ubisoft-count").textContent = `${u.owned} ${u.owned === 1 ? "game" : "games"}` + (u.synced_at ? ` · checked ${ago(u.synced_at).toLowerCase()}` : "") + ". K.U.R.A. looks again once a day, or when you press Rescan.";
-  problem.hidden = !u.error; problem.textContent = u.error;
-  for (const b of box.querySelectorAll(".sign-in")) { b.disabled = u.waiting; b.textContent = u.waiting ? "Waiting for you to sign in…" : u.connected ? "Sign in again" : "Sign in to Ubisoft"; }
-  $("#ubisoft-again").hidden = !u.error && !u.waiting;
+function drawRadar() {  // gives the words for the menu
+  const r = lib.radar, on = r.on && r.state === "on", button = radarButton();
+  write($("#radar-state"), !r.on ? "Switched off. K.U.R.A. works the same without it." : on ? "Connected. Its Twitch drops and prices show with your games."
+    : r.starting ? "Starting. This can take a moment." : !r.state ? "Looking for it…" : r.here ? "It's on this PC, but closed. Start it to see drops and prices with your games."
+    : "By the same maker: free games, deals and Twitch drops. When it runs on this PC, K.U.R.A. shows its drops and prices with your games.");
+  if ($("#radar-button").textContent !== (button?.textContent || "")) $("#radar-button").replaceChildren(button || "");
+  $("#radar-facts").hidden = !on; write($("#radar-drops"), String(r.drops)); write($("#radar-deals"), String(r.deals));
+  return !r.on ? "Off" : on ? "Connected" : r.starting ? "Starting" : !r.state ? "Looking for it" : r.here ? "Closed" : "Not on this PC";
 }
 
 // ---------------------------------------------------------------- actions
@@ -1078,6 +1142,8 @@ function route() {
     Object.assign(page, { store: id, full: true });  // on the way back you see the list this came from
     openHunt(id);
   } else if (id) openGame(id, from === "hunt" && page.id === id);
+  if (now === "settings") showPart(...going || []);
+  going = null;
   draw();
   scrollTo(0, back ? scrolls[now] : 0);  // back to where you were
   if (from === "hunt" && now === "game") $("#all-trophies")?.scrollIntoView({ block: "start" });
@@ -1118,26 +1184,30 @@ $("#steam form").onsubmit = async e => {
   const button = $("#steam form [type=submit]"), problem = $("#steam form .problem");
   button.disabled = true; button.textContent = "Asking Steam…"; problem.hidden = true;
   try {
-    const r = await ask("/api/steam/connect", { key: $("#steam-key").value, profile: $("#steam-profile").value });
+    await ask("/api/steam/connect", { key: $("#steam-key").value, profile: $("#steam-profile").value });
     $("#steam-key").value = "";
-    toast(`Steam is connected: ${r.owned} games.`);
+    unfolded = "";
+    toast("Steam is linked.");
     await sync();
   } catch (err) { problem.textContent = err.message; problem.hidden = false; }
-  button.disabled = false; button.textContent = "Connect";
+  button.disabled = false; button.textContent = "Link";
 };
 $("#steam-stop").onclick = async () => {
-  try { await ask("/api/steam/disconnect", {}); toast("Steam is disconnected and the key is deleted."); await sync(); }
+  unfolded = "";
+  try { await ask("/api/steam/disconnect", {}); toast("Steam is unlinked and the key is deleted."); await sync(); }
   catch (e) { toast(e.message, { problem: "Not done" }); }
 };
 
 async function signInToUbisoft() {
   try { await ask("/api/ubisoft/connect", {}); await sync(true); } catch (e) { toast(e.message, { problem: "Not opened" }); }
 }
-for (const b of document.querySelectorAll("#ubisoft .sign-in")) b.onclick = signInToUbisoft;
 $("#ubisoft-stop").onclick = async () => {
-  try { await ask("/api/ubisoft/disconnect", {}); toast("Ubisoft is disconnected and the sign-in is deleted."); await sync(true); }
+  unfolded = "";
+  try { await ask("/api/ubisoft/disconnect", {}); toast("Ubisoft is unlinked and the sign-in is deleted."); await sync(true); }
   catch (e) { toast(e.message, { problem: "Not done" }); }
 };
+
+$("#open-folder").onclick = async () => { try { await ask("/api/folder", {}); } catch (e) { toast(e.message, { problem: "Not opened" }); } };
 
 if (!settings.welcomed && !location.hash) history.replaceState(null, "", "#/start");
 route(); sync();

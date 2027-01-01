@@ -112,87 +112,118 @@
 
 <main id="settings" class="page">
   <div class="head"><a class="link" id="to-start" href="#/start" hidden>← Back to the welcome page</a><h1>Settings</h1></div>
-  <div class="panels">
-    <div>
-    <section class="panel" id="steam">
-      <h2>Your Steam library</h2>
-      <div class="off">
-        <p>Shows every Steam game you own, also the ones that aren't installed. For that, K.U.R.A. needs your free key from Steam.</p>
-        <p class="tip" id="steam-galaxy" hidden>GOG Galaxy already lists your Steam games, so you can skip this. With a key, K.U.R.A. doesn't need Galaxy for them.</p>
-        <ol>
-          <li>Open <a class="link" href="https://steamcommunity.com/dev/apikey" target="_blank" rel="noopener">Steam's key page</a> and sign in there.</li>
-          <li>If you already have a key (for Loot Radar, for example), it's shown there. If not, type <b>localhost</b> as the domain name and register.</li>
-          <li>Copy the key and paste it here.</li>
-        </ol>
-        <form autocomplete="off">
-          <div class="field"><input id="steam-key" type="password" placeholder="Your Steam key" aria-label="Your Steam key" autocomplete="off" spellcheck="false">
-            <button type="submit" class="strong">Connect</button></div>
-          <p class="fine" id="steam-who"></p>
-          <input id="steam-profile" type="text" placeholder="Link to your Steam profile" aria-label="Link to your Steam profile" autocomplete="off" spellcheck="false" hidden>
-          <p class="problem" role="alert" hidden></p>
-        </form>
-        <p class="fine">The key is saved encrypted on this PC and only sent to Steam. Keep it to yourself, like a password.</p>
-      </div>
-      <div class="on" hidden>
-        <div class="row still"><span><b id="steam-name"></b><small id="steam-count"></small></span><button type="button" id="steam-stop">Disconnect</button></div>
-        <p class="problem" hidden></p>
-      </div>
-    </section>
-    <section class="panel" id="ubisoft">
-      <h2>Your Ubisoft library</h2>
-      <div class="off">
-        <p>Shows every Ubisoft game you own, and lets Install open the right one in Ubisoft Connect. For that, sign in once on Ubisoft's own page.</p>
-        <button type="button" class="strong sign-in">Sign in to Ubisoft</button>
-        <p class="fine">Use your email and password there, and leave <b>Keep me logged</b> on. K.U.R.A. doesn't read what you type. It keeps only the code to stay signed in, encrypted on this PC, and only reads your list of games.</p>
-        <p class="fine">Ubisoft has no official way for small apps like this one, so it could stop working one day.</p>
-      </div>
-      <div class="on" hidden>
-        <div class="row still"><span><b id="ubisoft-name"></b><small id="ubisoft-count"></small></span><button type="button" id="ubisoft-stop">Disconnect</button></div>
-        <p id="ubisoft-again" hidden><button type="button" class="sign-in">Sign in again</button></p>
-      </div>
-      <p class="problem" role="alert" hidden></p>
-    </section>
-    <section class="panel" id="game-pass">
-      <h2>Xbox</h2>
-      <label class="row"><span><b>I have PC Game Pass</b><small>Games you played on Xbox that are in Game Pass now show as your games. K.U.R.A. fetches Microsoft's public list for that, every three days. Nothing about you is sent.</small></span>
-        <input type="checkbox" class="switch" data-setting="game_pass"></label>
-      <p class="fine">Without it, games you only played are under <b>Played on Xbox</b> in the library, and don't count as yours.</p>
-    </section>
-    <section class="panel">
-      <h2>Loot Radar</h2>
-      <label class="row"><span><b>Drops and prices from Loot Radar</b><small>If Loot Radar runs on this PC, its Twitch drops and prices show with your games. K.U.R.A. only talks to the Loot Radar on this PC. When you press Check PC price, Loot Radar looks that one game up online.</small></span>
-        <input type="checkbox" class="switch" data-setting="loot_radar"></label>
-      <div class="row still"><p class="fine" id="radar-state" role="status"></p><span id="radar-button"></span></div>
-    </section>
-    <section class="panel">
-      <h2>Opening</h2>
-      <label class="row"><span><b>Gate animation</b><small>Shows the gate for about a second when K.U.R.A. opens. Click or press any key to skip it.</small></span>
-        <input type="checkbox" class="switch" data-setting="gate"></label>
-    </section>
-    <section class="panel">
-      <h2>Covers</h2>
-      <label class="row"><span><b>Look up missing covers by name</b><small>Asks Steam's shop for games from other stores that have no cover. Only the game's name is sent, nothing about you.</small></span>
-        <input type="checkbox" class="switch" data-setting="name_covers"></label>
-    </section>
+  <div class="split">
+    <nav id="parts" aria-label="Parts of Settings">
+      <button type="button" data-part="platforms">Platforms<small></small></button>
+      <button type="button" data-part="radar">Loot Radar<small></small></button>
+      <button type="button" data-part="look">Look and covers<small>Gate, missing covers</small></button>
+      <button type="button" data-part="about">About<small></small></button>
+    </nav>
+    <div class="part" id="part-platforms">
+      <section>
+        <h2>Your platforms</h2>
+        <p class="lead">Link a platform to see every game you own there, also the ones that aren't installed. All of it is optional.</p>
+        <div class="plat" id="steam" data-name="Steam">
+          <div class="more" id="steam-more" hidden>
+            <div class="off">
+              <ol>
+                <li>Open <a class="link" href="https://steamcommunity.com/dev/apikey" target="_blank" rel="noopener">Steam's key page</a> and sign in there. It's free.</li>
+                <li>If you already have a key (for Loot Radar, for example), it's shown there. If not, type <b>localhost</b> as the domain name and register.</li>
+                <li>Copy the key and paste it here.</li>
+              </ol>
+              <form autocomplete="off">
+                <div class="field"><input id="steam-key" type="password" placeholder="Your Steam key" aria-label="Your Steam key" autocomplete="off" spellcheck="false">
+                  <button type="submit" class="strong">Link</button></div>
+                <p class="fine" id="steam-who"></p>
+                <input id="steam-profile" type="text" placeholder="Link to your Steam profile" aria-label="Link to your Steam profile" autocomplete="off" spellcheck="false" hidden>
+                <p class="problem" role="alert" hidden></p>
+              </form>
+              <p class="fine">The key is saved encrypted on this PC and only sent to Steam. Keep it to yourself, like a password.</p>
+            </div>
+            <div class="on">
+              <p id="steam-linked"></p>
+              <p class="fine">Your key is saved encrypted on this PC and only sent to Steam.</p>
+              <button type="button" id="steam-stop">Unlink Steam</button>
+            </div>
+          </div>
+        </div>
+        <div class="plat" id="galaxy" data-name="GOG Galaxy">
+          <div class="more" id="galaxy-more" hidden>
+            <div class="off">
+              <ol>
+                <li id="galaxy-get">Install <a class="link" href="https://www.gog.com/galaxy" target="_blank" rel="noopener">GOG Galaxy</a>. It's free.</li>
+                <li>In GOG Galaxy, open <b>Settings</b>, then <b>Integrations</b>.</li>
+                <li>Connect the stores you use there, such as Epic, Xbox or PlayStation.</li>
+                <li>Come back here and press <b>Rescan</b> at the top.</li>
+              </ol>
+            </div>
+            <div class="on">
+              <p>To add or remove a store, do it in GOG Galaxy itself: <b>Settings</b>, then <b>Integrations</b>. Then press <b>Rescan</b> here.</p>
+              <p class="fine">Open GOG Galaxy now and then, so its list stays up to date. K.U.R.A. only reads that list and never changes it.</p>
+            </div>
+          </div>
+        </div>
+        <div class="plat" id="ubisoft" data-name="Ubisoft">
+          <div class="more" id="ubisoft-more" hidden>
+            <div class="off">
+              <p>Ubisoft's own page is open in a small window. Sign in there with your email and password, and leave <b>Keep me logged</b> on. The window closes by itself.</p>
+            </div>
+            <div class="on">
+              <p id="ubisoft-linked"></p>
+            </div>
+            <p class="fine">K.U.R.A. doesn't read your password. It keeps only the code to stay signed in, encrypted on this PC, and only reads your list of games. Ubisoft has no official way for small apps like this one, so it could stop working one day.</p>
+            <button type="button" id="ubisoft-stop">Unlink Ubisoft</button>
+          </div>
+        </div>
+        <div class="plat" id="xbox" data-name="Xbox">
+          <label class="own">PC Game Pass <input type="checkbox" class="switch" data-setting="game_pass" aria-label="I have PC Game Pass"></label>
+          <div class="more" id="xbox-more" hidden>
+            <p>With the switch on, games you played on Xbox that are in PC Game Pass now count as yours. Without it, games you only played are under <b>Played on Xbox</b> in the library.</p>
+            <p class="fine">K.U.R.A. fetches Microsoft's public list for that, every three days. Nothing about you is sent.</p>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2>Found automatically</h2>
+        <p class="lead" id="others-lead"></p>
+        <div id="others"></div>
+        <div id="others-notes"></div>
+      </section>
     </div>
-    <div>
-    <section class="panel">
-      <h2>Stores</h2>
-      <table id="store-table"><thead><tr><th>Store</th><th>Games</th><th>Installed</th></tr></thead><tbody></tbody></table>
-      <div id="store-errors"></div>
-    </section>
-    <section class="panel">
-      <h2>About</h2>
-      <div class="maker">
-        <img src="/brand/wolf-mask.png" alt="" width="40" height="40">
-        <div><b class="word">K.U.R.A.</b> <span id="version"></span>
-          <small>Keeper of Untold Realms &amp; Adventures, by <b class="blood">solitary_samurai</b></small></div>
-      </div>
-      <div class="row still"><p class="fine" id="update-state" role="status"></p><span id="update-button"></span></div>
-      <p class="fine">Your favourites, settings and covers are in <code id="data-folder"></code></p>
-      <p class="fine" id="moved" hidden>They were copied from <code></code> when you installed K.U.R.A. That folder is still there, but isn't used any more.</p>
-      <p class="fine"><a class="link" href="#/start">Show the welcome page</a></p>
-    </section>
+    <div class="part" id="part-radar">
+      <section class="radar-box">
+        <img src="/web/loot-radar.webp" alt="" width="64" height="64">
+        <div><h2>Loot Radar</h2><p id="radar-state" role="status"></p></div>
+        <span id="radar-button"></span>
+        <div class="facts" id="radar-facts"><div><small>Games with drops now</small><b id="radar-drops"></b></div><div><small>Prices it watches</small><b id="radar-deals"></b></div></div>
+        <label class="row"><span><b>Show drops and prices in K.U.R.A.</b><small>K.U.R.A. only talks to the Loot Radar on this PC. When you press Check PC price, Loot Radar looks that one game up online.</small></span>
+          <input type="checkbox" class="switch" data-setting="loot_radar"></label>
+      </section>
+    </div>
+    <div class="part" id="part-look">
+      <section>
+        <h2>Look and covers</h2>
+        <label class="row"><span><b>Gate animation</b><small>Shows the gate for about a second when K.U.R.A. opens. Click or press any key to skip it.</small></span>
+          <input type="checkbox" class="switch" data-setting="gate"></label>
+        <label class="row"><span><b>Look up missing covers by name</b><small>Asks Steam's shop for games from other stores that have no cover. Only the game's name is sent, nothing about you.</small></span>
+          <input type="checkbox" class="switch" data-setting="name_covers"></label>
+      </section>
+    </div>
+    <div class="part" id="part-about">
+      <section>
+        <h2>About</h2>
+        <div class="row still">
+          <div class="maker">
+            <img src="/brand/wolf-mask.png" alt="" width="40" height="40">
+            <div><b class="word">K.U.R.A.</b> <span id="version"></span>
+              <small>Keeper of Untold Realms &amp; Adventures, by <b class="blood">solitary_samurai</b></small></div>
+          </div>
+        </div>
+        <div class="row still"><span><b>Updates</b><small id="update-state" role="status"></small></span><span id="update-button"></span></div>
+        <div class="row still"><span><b>What you saved</b><small>Your favourites, settings, playtime and covers, in one folder on this PC.</small><small id="moved" hidden>They were copied from <code></code> when you installed K.U.R.A. That folder is still there, but isn't used any more.</small></span>
+          <button type="button" id="open-folder">Open the folder</button></div>
+        <div class="row still"><span><b>Welcome page</b><small>What was found on this PC, and what you can link.</small></span><a class="ghost" href="#/start">Show it</a></div>
+      </section>
     </div>
   </div>
 </main>

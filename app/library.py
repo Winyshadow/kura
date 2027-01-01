@@ -460,7 +460,7 @@ def sync_steam(force: bool = False) -> None:
     try:
         key = accounts.unprotect(a["secret"])
         if not key:
-            raise steamweb.SteamError("Your Steam key was saved on another PC or Windows account. Disconnect, then connect again.")
+            raise steamweb.SteamError("Your Steam key was saved on another PC or Windows account. Unlink it under Details, then link it again.")
         owned = steamweb.owned_games(key, a["id"])
     except steamweb.SteamError as exc:
         store.log(f"Steam account: {exc}", "warn")

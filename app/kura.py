@@ -56,7 +56,7 @@ BRAND = {  # the finished artwork the page uses
     "symbol.svg": "symbol/kura-symbol-red.svg",
     "wolf-mask.png": "wolf-mask.png",
 }
-WEB_FILES = {"style.css", "app.js", "gate.webp", "fonts/lootradar-display-regular.woff", "fonts/lootradar-display-bold.woff"}
+WEB_FILES = {"style.css", "app.js", "gate.webp", "loot-radar.webp", "fonts/lootradar-display-regular.woff", "fonts/lootradar-display-bold.woff"}
 
 
 def _err(msg: str, code: int = 400, **more):
@@ -402,6 +402,19 @@ def settings():
     if after["name_covers"] and not before["name_covers"]:
         threading.Thread(target=covers.fetch_missing, args=(True,), daemon=True).start()
     return jsonify({"ok": True, **_settings()})
+
+
+@app.post("/api/folder")
+def open_folder():
+    """Shows the folder with everything you saved, in Windows' own file window."""
+    store.log(f"{'Would open' if paths.DRY_RUN else 'Opened'} the data folder.")
+    if not paths.DRY_RUN:
+        sister.may_come_forward()
+        try:
+            os.startfile(paths.DATA_DIR)
+        except OSError:
+            return _err(f"Windows didn't open the folder. It's here: {paths.DATA_DIR}")
+    return jsonify({"ok": True})
 
 
 @app.post("/api/show")

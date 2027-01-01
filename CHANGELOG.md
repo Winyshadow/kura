@@ -1,5 +1,17 @@
 # What's new in K.U.R.A.
 
+## 0.11.0 (1 January 2027)
+
+Settings made over: a menu on the left, and one part at a time.
+
+- **Platforms** comes first, every time you open Settings. Steam, GOG Galaxy, Ubisoft and Xbox each have one line: what it gives you, how many games, how many are installed, and one button. The explanation only opens when you click.
+- **Found automatically**, right under it, shows Epic, EA, PlayStation, Battle.net and the others, where there's nothing to link. It replaces the table of stores.
+- **When something's wrong**, the line of that platform says what happened, with the button to fix it. The menu shows how many need a look.
+- **Loot Radar** has its own part, with its icon, what it shows now, its button and its switch.
+- **Look and covers** has the switches for the gate and for missing covers.
+- **About** has the version and updates, the welcome page, and a new button: **Open the folder** shows where your favourites, settings and covers are saved.
+- K.U.R.A. now says **Link** and **Unlink** everywhere for your platforms, also on the welcome page.
+
 ## 0.10.0 (1 January 2027)
 
 DLC on a game's page: what you have, what's on this PC, and what else there is.

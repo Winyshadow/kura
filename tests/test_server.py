@@ -1,4 +1,6 @@
 import json
+import os
+import re
 
 import kura
 import library
@@ -38,6 +40,27 @@ def test_other_websites_are_refused(web, pc, headers):
 
 def test_a_plain_form_is_refused(web):
     assert web.post("/api/rescan", data="x", headers=HOST).status_code == 400
+
+
+def test_settings_start_with_the_platforms(web, pc):
+    """Four parts, each with its own button in the menu, and Platforms first."""
+    page = web.get("/", headers=HOST).text
+    menu = re.findall(r'data-part="(\w+)"', page)
+    assert menu == ["platforms", "radar", "look", "about"] == re.findall(r'id="part-(\w+)"', page)
+    assert re.findall(r'class="plat" id="(\w+)"', page) == ["steam", "galaxy", "ubisoft", "xbox"]
+    assert sorted(re.findall(r'data-setting="(\w+)"', page)) == ["game_pass", "gate", "loot_radar", "name_covers"]
+    assert web.get("/web/loot-radar.webp", headers=HOST).status_code == 200
+
+
+def test_open_the_folder_with_what_you_saved(web, pc, monkeypatch):
+    opened = []
+    monkeypatch.setattr(os, "startfile", lambda path: opened.append(path), raising=False)
+    monkeypatch.setattr(kura.sister, "may_come_forward", lambda: None)
+    monkeypatch.setattr(kura.paths, "DRY_RUN", True)
+    assert web.post("/api/folder", json={}, headers=HOST).json["ok"] and not opened  # a test copy opens nothing
+    monkeypatch.setattr(kura.paths, "DRY_RUN", False)
+    assert web.post("/api/folder", json={"path": "C:/Windows"}, headers=HOST).json["ok"] and opened == [kura.paths.DATA_DIR]  # only ever this one
+    assert web.post("/api/folder", json={}, headers={**HOST, "Origin": "http://evil.example"}).status_code == 403
 
 
 def test_launch_favourite_settings(web, pc):

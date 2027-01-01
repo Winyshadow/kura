@@ -48,7 +48,7 @@ The owner is not a programmer: explain changes in plain words, prefer tables, an
 | Is a Ubisoft game finished or still downloading, and how far | `app/ubisoftpc.py` |
 | GOG Galaxy's window out of the way once a game runs, Ubisoft Connect's when you stop playing | `app/aside.py` |
 | Window (also how it sleeps out of sight: `_rest`) and tray | `app/window.py`, `app/tray.py` |
-| The page | `app/web/`; `gate.webp` is a smaller copy of `brand/art/gate-loading-screen.png` |
+| The page | `app/web/`; `gate.webp` is a smaller copy of `brand/art/gate-loading-screen.png`, `loot-radar.webp` one of Loot Radar's own icon |
 
 - Tests: `app\.venv\Scripts\python -m pytest -q tests` (needs `pip install pytest` in that `.venv`). `tests/fake_pc.py` is a made-up PC with every launcher.
 - To look at the page: `app\.venv\Scripts\python tests\demo.py` (made-up games, port 5598, starts nothing).
