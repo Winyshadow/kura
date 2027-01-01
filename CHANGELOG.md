@@ -9,6 +9,7 @@ DLC on a game's page: what you have, what's on this PC, and what else there is.
 - **The ones you don't have** are there too for Steam, with the price and any discount, and for GOG by name. Click one to see it in the shop, in your browser.
 - **Choose DLC in Steam** opens Steam's own window for that game, where you tick what you want. K.U.R.A. never installs or removes DLC itself.
 - **Epic and EA** only say which DLC you have, not which others there are, and EA doesn't say what's installed. Ubisoft, Xbox, PlayStation and the other stores don't say anything K.U.R.A. can use yet.
+- **The red roof icon** next to the clock comes back by itself within half a minute if Windows loses it. Without it you couldn't quit K.U.R.A.
 
 ## 0.9.0 (1 January 2027)
 

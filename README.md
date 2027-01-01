@@ -145,6 +145,7 @@ If you install K.U.R.A. later, the installed one closes this copy and takes over
 
 | Problem | What to do |
 | --- | --- |
+| The red roof icon is gone, so you can't quit | Look behind the **^** next to the clock. Not there: press **Windows key + R**, paste `"%LOCALAPPDATA%\Programs\KURA\KURA.exe" --quit` and press Enter. Then start K.U.R.A. again |
 | Nothing opens | Start K.U.R.A. again. Still nothing: the last lines of `kura.log` in the data folder say why |
 | A game is missing | Press **Rescan**. Still missing: check that its launcher shows it as installed |
 | Steam says no games, or your list is private | In Steam: your profile, **Edit Profile**, **Privacy Settings**, set **Game details** to **Public** |

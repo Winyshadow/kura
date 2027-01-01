@@ -6,11 +6,13 @@ from __future__ import annotations
 
 import os
 import threading
+import time
 from pathlib import Path
 
 import paths
 
 SIZES = (16, 20, 24, 32, 48)  # each picture was made to stay sharp at its own size
+SHOW_AGAIN = 30                # seconds
 _icon = None
 
 
@@ -89,6 +91,20 @@ def _icon_class():
     return SharpIcon
 
 
+def _keep_showing(icon) -> None:
+    """Windows can lose an icon, for example when the screen changes while it's busy, and pystray doesn't notice.
+    Without it there's no way to quit. So it's offered again now and then; Windows ignores that when it's still there."""
+    while True:
+        time.sleep(SHOW_AGAIN)
+        if _icon is not icon:
+            return  # quitting
+        try:
+            if icon.visible:
+                icon._show()
+        except Exception:
+            pass
+
+
 def run(on_open, on_rescan, on_quit) -> None:
     """Show the icon. Blocks until K.U.R.A. quits, so it gets a thread of its own."""
     global _icon
@@ -111,4 +127,5 @@ def run(on_open, on_rescan, on_quit) -> None:
         pystray.MenuItem("Show log", later(show_log)),
         pystray.MenuItem("Quit K.U.R.A.", later(on_quit)),
     ))
+    threading.Thread(target=_keep_showing, args=(_icon,), name="tray-icon", daemon=True).start()
     _icon.run()
