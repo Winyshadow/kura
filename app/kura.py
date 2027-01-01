@@ -315,6 +315,16 @@ def choose_dlc():
         return _err(str(exc), get=exc.get)
 
 
+@app.post("/api/dlc/show")
+def show_dlc():
+    """A DLC you don't have, on its page in Steam."""
+    try:
+        return jsonify({"ok": True, **launch.show_dlc(str(_body().get("copy") or ""), str(_body().get("dlc") or ""))})
+    except launch.LaunchError as exc:
+        store.log(f"DLC: {exc}", "warn")
+        return _err(str(exc), get=exc.get)
+
+
 @app.post("/api/install")
 def install_game():
     try:

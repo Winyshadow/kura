@@ -83,6 +83,7 @@ On the page of a game with DLC there's a small red **DLC** button. What the list
 | Ubisoft, Xbox, PlayStation and the others | No | No | No |
 
 - **Choose DLC in Steam** opens Steam's own window for that game. Pick **DLC** there and tick what you want. In the other stores you do that in the launcher itself. K.U.R.A. never installs or removes DLC.
+- **Click a DLC you don't have** to see it in the shop. For Steam that opens in Steam itself, or in your browser if Steam isn't on this PC. For GOG it opens in your browser.
 - **Part of the game** means a DLC has no download of its own: it's already in the game's files.
 - DLC that only comes with a subscription, such as EA Play, doesn't count as yours.
 - Steam writes its list of what you own now and then, so DLC you just bought can show up a few days late. If more people use Steam on this PC, their DLC can count too.

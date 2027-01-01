@@ -203,3 +203,12 @@ def test_what_the_page_gets_and_the_button(scanned, shop):
         assert r.status_code == 400 and words in r.json["error"]
     with pytest.raises(launch.LaunchError):
         launch.choose_dlc("")
+
+
+def test_a_dlc_opens_in_steam_itself(scanned):
+    web = kura.app.test_client()
+    show = lambda copy, number: web.post("/api/dlc/show", json={"copy": copy, "dlc": number}, headers=HOST)
+    assert show("steam:100", "10011").json["started"] == "steam://store/10011"
+    assert show("steam:900", "90002").json["started"] == "steam://store/90002"  # the game doesn't have to be installed
+    for copy, number in (("steam:100", "1/../../uninstall/100"), ("steam:100", ""), ("gog:1001", "1008"), ("steam:1", "2")):
+        assert show(copy, number).status_code == 400

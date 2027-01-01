@@ -565,14 +565,18 @@ function dlcPart(g, d) {
       having.length > 1 ? pick(having.map(c => [c.id, storeName(c.store)]), c.id, id => Object.assign(page, { dlcStore: id, dlcShow: "all", allDlc: false })) : null,
       n > FEW_DLC && own.length && others.length ? pick([["all", `All ${n}`], ["mine", `Yours ${own.length}`], ["shop", `Not yours ${others.length}`]], page.dlcShow, s => page.dlcShow = s) : null,
       it.choose && c.installed ? el("button", { type: "button", onclick: () => chooseDlc(c) }, `Choose DLC in ${store}`) : null, open),
-    sum, el("div", { className: "dlcs" }, ...(page.allDlc ? list : list.slice(0, FEW_DLC)).map(x => dlcRow(x, store))),
+    sum, el("div", { className: "dlcs" }, ...(page.allDlc ? list : list.slice(0, FEW_DLC)).map(x => dlcRow(x, c))),
     list.length > FEW_DLC || note ? el("p", { className: "fine" }, list.length > FEW_DLC ? el("button", { type: "button", className: "link", onclick: () => { page.allDlc = !page.allDlc; drawGame(); } }, page.allDlc ? "Show fewer" : `Show all ${list.length}`) : null,
       list.length > FEW_DLC && note ? " · " : "", note || null) : null)], ""];
 }
-function dlcRow(x, store) {
+function dlcRow(x, c) {
   if (x.state) return el("div", { className: "dlc mine" }, el("b", {}, x.name), el("span", { className: x.state === "in" ? "in" : "", title: DLC_STATE[x.state][1] || "" }, DLC_STATE[x.state][0]));
   const row = outside(x.url, null, "dlc");
-  row.append(el("b", {}, x.name), el("span", {}, x.off ? el("em", {}, `${x.off}% off`) : null, x.price != null ? x.price ? money(x.price, x.currency) : "Free" : x.soon ? "Not out yet" : `See it at ${store}`));
+  if (c.store === "steam" && lib.here.includes("steam")) row.onclick = e => {  // in Steam itself; the browser is for a PC without Steam
+    e.preventDefault();
+    ask("/api/dlc/show", { copy: c.id, dlc: x.id }).then(() => toast(`Steam opens the page of ${x.name}.`), e => toast(e.message, { problem: "Not opened", get: e.get }));
+  };
+  row.append(el("b", {}, x.name), el("span", {}, x.off ? el("em", {}, `${x.off}% off`) : null, x.price != null ? x.price ? money(x.price, x.currency) : "Free" : x.soon ? "Not out yet" : `See it at ${storeName(c.store)}`));
   return row;
 }
 async function chooseDlc(c) {

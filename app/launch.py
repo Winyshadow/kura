@@ -187,6 +187,16 @@ def choose_dlc(copy_id: str) -> dict:
     return {"name": copy["name"], "started": started}
 
 
+def show_dlc(copy_id: str, number: str) -> dict:
+    """The shop's page of one DLC, in Steam itself instead of the browser."""
+    copy = _copy(copy_id)
+    if copy["store"] != "steam" or not (number.isascii() and number.isdigit()):
+        raise LaunchError("K.U.R.A. can only show DLC from Steam in its own launcher.")
+    started = start({**copy, "shop": {"url": f"steam://store/{number}"}}, "shop")
+    store.log(f"{'Would show' if paths.DRY_RUN else 'Showed'} a DLC of {copy['name']} in Steam: {started}")
+    return {"started": started}
+
+
 def play(copy_id: str) -> dict:
     """The Launch button: start this game at this store."""
     copy = _copy(copy_id)
