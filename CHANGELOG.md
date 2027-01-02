@@ -1,6 +1,6 @@
 # What's new in K.U.R.A.
 
-## 0.11.0 (1 January 2027)
+## 0.11.0 (2 January 2027)
 
 Settings made over: a menu on the left, and one part at a time.
 
